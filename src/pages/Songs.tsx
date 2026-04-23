@@ -1,10 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
 import { listSongs } from '../api'
 import type { Song } from '../types'
+import { Logo, AlbumPlaceholder, BackBtn } from '../components/Atoms'
+import { useNavigate } from 'react-router-dom'
 
 const PAGE_SIZE = 20
+const getHue = (id: number) => (id * 137.5) % 360;
 
 export default function Songs() {
+  const navigate = useNavigate();
   const [title, setTitle] = useState('')
   const [artist, setArtist] = useState('')
   const [offset, setOffset] = useState(0)
@@ -38,77 +42,98 @@ export default function Songs() {
   }, [title, artist, offset, load])
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold mb-6">Songs</h1>
-
-      <div className="flex gap-3 mb-6">
-        <input
-          value={title}
-          onChange={e => { setTitle(e.target.value); setOffset(0) }}
-          placeholder="Filter by title…"
-          className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
-        />
-        <input
-          value={artist}
-          onChange={e => { setArtist(e.target.value); setOffset(0) }}
-          placeholder="Filter by artist…"
-          className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-violet-500"
-        />
+    <div className="min-h-screen bg-[var(--bg)]">
+      <div className="sticky top-0 z-50 bg-[oklch(98.5%_0.007_285_/_0.88)] backdrop-blur-[18px] border-b border-[var(--border-subtle)]">
+        <div className="max-w-[920px] mx-auto py-[11px] px-6 flex items-center gap-3.5">
+          <BackBtn onClick={() => navigate('/')} />
+          <Logo small onClick={() => navigate('/')} />
+          <div className="flex-1" />
+          <button 
+            onClick={() => navigate('/admin')}
+            className="text-[13px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors"
+          >
+            Admin
+          </button>
+        </div>
       </div>
 
-      {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
-      {loading && <p className="text-zinc-500 text-sm mb-4">Loading…</p>}
-      {!loading && songs.length === 0 && !error && (
-        <p className="text-zinc-600 text-sm">No songs found.</p>
-      )}
+      <div className="max-w-[920px] mx-auto py-[22px] px-6">
+        <h1 className="font-brand text-[28px] font-medium mb-6">Library</h1>
 
-      {songs.length > 0 && (
-        <>
-          <ul className="space-y-2 mb-6">
-            {songs.map(s => (
-              <li
-                key={s.id}
-                className="flex items-center justify-between bg-zinc-900 rounded px-4 py-3"
-              >
-                <div>
-                  <span className="font-medium">{s.title}</span>
-                  <span className="text-zinc-500 text-sm ml-2">· {s.artist}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {s.sources.map(src => (
-                    <span
-                      key={src}
-                      className="text-xs bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded"
-                    >
-                      {src}
-                    </span>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center justify-between text-sm text-zinc-500">
-            <span>{total} total</span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                disabled={offset === 0}
-                className="px-3 py-1 bg-zinc-800 rounded disabled:opacity-40 hover:bg-zinc-700 transition-colors"
-              >
-                Prev
-              </button>
-              <button
-                onClick={() => setOffset(offset + PAGE_SIZE)}
-                disabled={offset + PAGE_SIZE >= total}
-                className="px-3 py-1 bg-zinc-800 rounded disabled:opacity-40 hover:bg-zinc-700 transition-colors"
-              >
-                Next
-              </button>
-            </div>
+        <div className="flex gap-3 mb-8">
+          <div className="flex-1 relative">
+            <input
+              value={title}
+              onChange={e => { setTitle(e.target.value); setOffset(0) }}
+              placeholder="Filter by title…"
+              className="w-full bg-[var(--surface)] border-[1.5px] border-[var(--border)] rounded-lg py-2 px-3 text-sm font-light text-[var(--text)] outline-none focus:border-[oklch(65%_0.18_295)]"
+            />
           </div>
-        </>
-      )}
+          <div className="flex-1 relative">
+            <input
+              value={artist}
+              onChange={e => { setArtist(e.target.value); setOffset(0) }}
+              placeholder="Filter by artist…"
+              className="w-full bg-[var(--surface)] border-[1.5px] border-[var(--border)] rounded-lg py-2 px-3 text-sm font-light text-[var(--text)] outline-none focus:border-[oklch(65%_0.18_295)]"
+            />
+          </div>
+        </div>
+
+        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+        {loading && <p className="text-[var(--text-3)] text-sm mb-4">Loading…</p>}
+        {!loading && songs.length === 0 && !error && (
+          <p className="text-[var(--text-3)] text-sm italic">No songs found in the library.</p>
+        )}
+
+        {songs.length > 0 && (
+          <>
+            <div className="stagger-list flex flex-col gap-2 mb-8">
+              {songs.map((s) => (
+                <div 
+                  key={s.id}
+                  className="song-row flex items-center gap-[15px] p-[13px_18px] bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[14px] transition-all duration-180"
+                >
+                  <AlbumPlaceholder hue={getHue(s.id)} size={46} radius={8} />
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{s.title}</div>
+                    <div className="text-[13px] text-[var(--text-2)] mt-0.5">{s.artist}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {s.sources.map(src => (
+                      <span
+                        key={src}
+                        className="text-[10px] uppercase tracking-wider font-semibold bg-[var(--surface-2)] text-[var(--text-3)] px-2 py-0.5 rounded border border-[var(--border-subtle)]"
+                      >
+                        {src}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between text-sm text-[var(--text-3)] border-t border-[var(--border-subtle)] pt-6">
+              <span>{total} total songs</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+                  disabled={offset === 0}
+                  className="px-4 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-lg disabled:opacity-40 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer"
+                >
+                  Prev
+                </button>
+                <button
+                  onClick={() => setOffset(offset + PAGE_SIZE)}
+                  disabled={offset + PAGE_SIZE >= total}
+                  className="px-4 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-lg disabled:opacity-40 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   )
 }

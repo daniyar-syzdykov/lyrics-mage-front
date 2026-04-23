@@ -24,12 +24,11 @@ export interface SearchParams {
 }
 
 export function searchSongs(params: SearchParams): Promise<SearchResponse> {
-  const q = new URLSearchParams()
-  if (params.song) q.set('song', params.song)
-  if (params.lyrics) q.set('lyrics', params.lyrics)
-  if (params.scorer) q.set('scorer', params.scorer)
-  if (params.limit !== undefined) q.set('limit', String(params.limit))
-  return apiFetch<SearchResponse>(`/search?${q}`)
+  return apiFetch<SearchResponse>('/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  })
 }
 
 export interface ListSongsParams {

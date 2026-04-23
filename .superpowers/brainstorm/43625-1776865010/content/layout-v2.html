@@ -1,0 +1,101 @@
+<style>
+  .layout-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+
+  .l-mock { background: #141414; border-radius: 6px; overflow: hidden; }
+  .m-topnav {
+    background: #1c1c1c;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.78rem;
+  }
+  .m-topnav .logo { font-weight: 700; color: #a89df7; margin-right: 0.5rem; }
+  .m-topnav span.link { color: #777; }
+  .m-topnav span.active { color: #e0e0e0; }
+
+  .m-sidebar-wrap { display: flex; height: 140px; }
+  .m-sidebar {
+    background: #1c1c1c;
+    border-right: 1px solid #2a2a2a;
+    width: 100px;
+    padding: 0.75rem;
+    font-size: 0.78rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .m-sidebar .logo { font-weight: 700; color: #a89df7; margin-bottom: 0.25rem; }
+  .m-sidebar span { color: #777; }
+  .m-sidebar span.active { color: #e0e0e0; }
+
+  .m-body { padding: 0.75rem; flex: 1; font-size: 0.78rem; }
+  .m-input {
+    background: #1c1c1c; border: 1px solid #2a2a2a; border-radius: 5px;
+    padding: 0.35rem 0.5rem; color: #e0e0e0; font-size: 0.75rem; width: 100%; margin-bottom: 0.4rem;
+  }
+  .m-btn {
+    background: #7c6af7; color: white; border: none; border-radius: 5px;
+    padding: 0.3rem 0.65rem; font-size: 0.72rem;
+  }
+  .m-result {
+    background: #1c1c1c; border-radius: 5px; padding: 0.3rem 0.5rem;
+    margin-top: 0.3rem; font-size: 0.72rem; color: #999;
+  }
+  .l-desc { padding: 0.6rem 0.75rem; font-size: 0.8rem; color: #888; border-top: 1px solid #222; }
+</style>
+
+<h2>Which layout feels right?</h2>
+<p class="subtitle">Both are dark, minimal. Click a card to select.</p>
+
+<div class="layout-split">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Top navigation</h3>
+      <div class="l-mock">
+        <div class="m-topnav">
+          <span class="logo">♪ lyrics mage</span>
+          <span class="active">Search</span>
+          <span class="link">Songs</span>
+          <span class="link">Admin</span>
+        </div>
+        <div class="m-body">
+          <input class="m-input" placeholder="Song title or lyrics…" readonly>
+          <button class="m-btn">Search</button>
+          <div class="m-result">Bohemian Rhapsody · 0.94</div>
+          <div class="m-result">Hotel California · 0.88</div>
+          <div class="m-result">Stairway to Heaven · 0.81</div>
+        </div>
+      </div>
+      <div class="l-desc">Full-width content. Nav stays compact at top.</div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Sidebar navigation</h3>
+      <div class="l-mock">
+        <div class="m-sidebar-wrap">
+          <div class="m-sidebar">
+            <span class="logo">♪</span>
+            <span class="active">Search</span>
+            <span>Songs</span>
+            <span>Admin</span>
+          </div>
+          <div class="m-body">
+            <input class="m-input" placeholder="Song or lyrics…" readonly>
+            <button class="m-btn">Search</button>
+            <div class="m-result">Bohemian Rhapsody · 0.94</div>
+            <div class="m-result">Hotel California · 0.88</div>
+          </div>
+        </div>
+      </div>
+      <div class="l-desc">Persistent sidebar. Content area is narrower.</div>
+    </div>
+  </div>
+
+</div>

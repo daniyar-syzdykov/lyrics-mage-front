@@ -1,0 +1,42 @@
+<h2>Which tech stack?</h2>
+<p class="subtitle">All options use Vite as the dev server + bundler with TypeScript</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Vite + Vanilla TS</h3>
+      <p>No framework. Direct DOM manipulation, no dependencies beyond Vite. Smallest possible footprint — literally just TypeScript files and an HTML entry point.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul><li>Zero runtime overhead</li><li>Nothing to learn</li><li>Fewest files</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Manual DOM updates get messy with async state</li><li>No component reuse</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Vite + React + TypeScript</h3>
+      <p>Standard React with hooks. Three views as components, hash-based routing (no router library needed). React handles async state cleanly.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul><li>Clean async state with hooks</li><li>Components scale naturally</li><li>First-class TS support</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>~40kb runtime</li><li>More boilerplate than Svelte</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Vite + Svelte + TypeScript</h3>
+      <p>Compiler-based — no virtual DOM. Svelte components are just .svelte files with script/markup/style in one place. Minimal runtime (~2kb).</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul><li>Smallest bundle of the framework options</li><li>Very clean syntax, less boilerplate</li><li>Reactive by default</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Less common than React</li><li>Slightly less TS tooling maturity</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1.5rem">My recommendation: <strong>B — React</strong>. Three views with async search + job polling is where React hooks earn their keep. Svelte is also great but React TS tooling is more mature and the extra 40kb is irrelevant for local use.</p>

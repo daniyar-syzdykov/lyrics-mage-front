@@ -25,19 +25,24 @@ function fail(status: number) {
 beforeEach(() => mockFetch.mockReset())
 
 describe('searchSongs', () => {
-  it('calls /search with song param', async () => {
+  it('calls POST /search with song in body', async () => {
     mockFetch.mockReturnValue(ok({ query: 'test', scorer: 'semantic', total: 0, results: [] }))
     await searchSongs({ song: 'test' })
-    expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/search?song=test', undefined)
+    expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ song: 'test' }),
+    })
   })
 
-  it('calls /search with lyrics, scorer, and limit params', async () => {
+  it('calls POST /search with lyrics, scorer, and limit in body', async () => {
     mockFetch.mockReturnValue(ok({ query: 'words', scorer: 'tfidf', total: 0, results: [] }))
     await searchSongs({ lyrics: 'words', scorer: 'tfidf', limit: 5 })
-    expect(mockFetch).toHaveBeenCalledWith(
-      'http://localhost:8000/search?lyrics=words&scorer=tfidf&limit=5',
-      undefined
-    )
+    expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lyrics: 'words', scorer: 'tfidf', limit: 5 }),
+    })
   })
 
   it('throws on non-2xx response', async () => {

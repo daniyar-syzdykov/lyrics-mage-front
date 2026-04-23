@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyrics Mage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: oklch(98.5% 0.007 285);
+      --surface: #ffffff;
+      --surface-2: oklch(96.5% 0.011 285);
+      --surface-3: oklch(94% 0.013 285);
+      --border: oklch(89% 0.013 285);
+      --border-subtle: oklch(93.5% 0.009 285);
+      --text: oklch(13% 0.022 285);
+      --text-2: oklch(40% 0.018 285);
+      --text-3: oklch(62% 0.01 285);
+      --accent: oklch(48% 0.24 295);
+      --accent-hover: oklch(42% 0.27 295);
+      --accent-soft: oklch(95.5% 0.055 295);
+      --accent-mid: oklch(74% 0.13 295);
+      --gold: oklch(68% 0.155 78);
+      --gold-soft: oklch(96.5% 0.065 85);
+      --radius: 14px;
+      --font-ui: 'DM Sans', sans-serif;
+      --font-brand: 'Cormorant Garamond', serif;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+    #root { height: 100%; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    button { font-family: var(--font-ui); }
+    input, textarea { font-family: var(--font-ui); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.18; }
+      50% { opacity: 0.32; }
+    }
+    @keyframes placeholder-fade {
+      0%, 10% { opacity: 0; transform: translateY(6px); }
+      20%, 80% { opacity: 1; transform: translateY(0); }
+      90%, 100% { opacity: 0; transform: translateY(-6px); }
+    }
+
+    .fade-up { animation: fadeUp 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+    .fade-in { animation: fadeIn 0.3s ease both; }
+    .slide-right { animation: slideInRight 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+
+    .stagger-list > * { animation: fadeUp 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+    .stagger-list > *:nth-child(1)  { animation-delay: 0ms; }
+    .stagger-list > *:nth-child(2)  { animation-delay: 55ms; }
+    .stagger-list > *:nth-child(3)  { animation-delay: 110ms; }
+    .stagger-list > *:nth-child(4)  { animation-delay: 160ms; }
+    .stagger-list > *:nth-child(5)  { animation-delay: 210ms; }
+    .stagger-list > *:nth-child(6)  { animation-delay: 255ms; }
+    .stagger-list > *:nth-child(7)  { animation-delay: 295ms; }
+    .stagger-list > *:nth-child(8)  { animation-delay: 330ms; }
+    .stagger-list > *:nth-child(9)  { animation-delay: 360ms; }
+    .stagger-list > *:nth-child(10) { animation-delay: 385ms; }
+
+    .song-row:hover  { border-color: var(--border) !important; box-shadow: 0 4px 18px oklch(0% 0 0 / 0.06) !important; transform: translateY(-1px); }
+    .song-card:hover { box-shadow: 0 8px 28px oklch(0% 0 0 / 0.09) !important; transform: translateY(-2px); }
+    .related-row:hover { border-color: var(--border) !important; transform: translateX(5px); }
+    .tab-btn { border-bottom: 2px solid transparent; transition: color 0.18s, border-color 0.18s; }
+    .tab-btn.active { color: var(--accent) !important; border-color: var(--accent) !important; }
+    .mode-tab { transition: background 0.18s, color 0.18s, box-shadow 0.18s; }
+    .chip-btn { transition: background 0.18s, border-color 0.18s, color 0.18s; }
+    .search-btn-primary:hover { background: var(--accent-hover) !important; }
+    .back-btn:hover { color: var(--text) !important; }
+    .filter-chip:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+    * { transition-property: transform, box-shadow; transition-duration: 0.18s; transition-timing-function: ease; }
+
+    /* ── Dark mode ── */
+    [data-theme="dark"] {
+      --bg:            oklch(16% 0.016 285);
+      --surface:       oklch(20% 0.018 285);
+      --surface-2:     oklch(23.5% 0.016 285);
+      --surface-3:     oklch(27% 0.014 285);
+      --border:        oklch(34% 0.022 285);
+      --border-subtle: oklch(26% 0.018 285);
+      --text:          oklch(95% 0.007 285);
+      --text-2:        oklch(74% 0.012 285);
+      --text-3:        oklch(55% 0.009 285);
+      --accent:        oklch(64% 0.22 295);
+      --accent-hover:  oklch(70% 0.20 295);
+      --accent-soft:   oklch(26% 0.07 295);
+      --accent-mid:    oklch(58% 0.14 295);
+      --gold:          oklch(74% 0.14 78);
+      --gold-soft:     oklch(23% 0.05 85);
+    }
+    [data-theme="dark"] body { background: var(--bg); }
+    [data-theme="dark"] .song-row:hover { box-shadow: 0 4px 18px oklch(0% 0 0 / 0.3) !important; }
+    [data-theme="dark"] .song-card:hover { box-shadow: 0 8px 28px oklch(0% 0 0 / 0.35) !important; }
+
+    /* Theme toggle button */
+    .theme-toggle {
+      position: fixed; top: 14px; right: 20px; z-index: 200;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px oklch(0% 0 0 / 0.08);
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.18s;
+      color: var(--text-2);
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.08); box-shadow: 0 4px 14px oklch(0% 0 0 / 0.14); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const MOODS = [
+  { id: 'melancholic', label: 'Melancholic', hue: 250 },
+  { id: 'hopeful',     label: 'Hopeful',     hue: 145 },
+  { id: 'nostalgic',   label: 'Nostalgic',   hue: 55  },
+  { id: 'dreamy',      label: 'Dreamy',      hue: 310 },
+  { id: 'energetic',   label: 'Energetic',   hue: 30  },
+  { id: 'romantic',    label: 'Romantic',    hue: 350 },
+  { id: 'anxious',     label: 'Anxious',     hue: 85  },
+  { id: 'peaceful',    label: 'Peaceful',    hue: 195 },
+  { id: 'bittersweet', label: 'Bittersweet', hue: 295 },
+  { id: 'raw',         label: 'Raw',         hue: 18  },
+];
+const moodColor = (hue) => `oklch(54% 0.20 ${hue})`;
+const moodSoft  = (hue) => `oklch(95% 0.06 ${hue})`;
+
+const SONGS = [
+  {
+    id: 1, title: "Glass Hours", artist: "Maren Ellis", album: "Seventeen Skies", year: 2022,
+    genre: "Indie Folk", moods: ["melancholic","nostalgic"], match: 97, duration: "4:12", hue: 295,
+    matchLine: "We kept calling it hope / when it was only the habit of waiting",
+    lyrics: [
+      { section: "Verse 1", lines: [
+        "The light through the kitchen at seven",
+        "Fell the same as it did years ago",
+        "I still count out the sugar in silence",
+        "Still forget which drawer holds the spoons",
+        "",
+        "We kept calling it hope",
+        "When it was only the habit of waiting",
+        "For a door that was bolted from inside",
+      ], highlight: [5, 6, 7] },
+      { section: "Chorus", lines: [
+        "Glass hours, glass hours",
+        "Breakable and still",
+        "I hold them to the window",
+        "And watch the morning spill",
+      ], highlight: [] },
+      { section: "Verse 2", lines: [
+        "The photograph curled at the corners",
+        "Like it wanted to close itself up",
+        "I've learned not to look at the edges",
+        "Just the center, just the frozen cup",
+      ], highlight: [] },
+      { section: "Bridge", lines: [
+        "There are years I would trade",
+        "And years I wouldn't",
+        "Afternoon light",
+        "And all that it couldn't",
+      ], highlight: [] },
+      { section: "Outro", lines: ["Glass hours", "Still"], highlight: [] },
+    ],
+  },
+  { id: 2, title: "Orbit", artist: "Theo Vance", album: "Peripheral", year: 2021, genre: "Art Pop", moods: ["dreamy","bittersweet"], match: 91, duration: "3:58", hue: 310, matchLine: "You were the gravity I named before I knew what gravity was" },
+  { id: 3, title: "Rust Season", artist: "The Hollows", album: "Outer Roads", year: 2020, genre: "Alt-Country", moods: ["melancholic","peaceful"], match: 88, duration: "5:01", hue: 48, matchLine: "Every town I left still has a version of me standing at the door" },
+  { id: 4, title: "Saltwater Memory", artist: "Lucia Fern", album: "Coastal", year: 2023, genre: "Dream Pop", moods: ["nostalgic","dreamy"], match: 85, duration: "3:34", hue: 195, matchLine: "The summer was a sentence I never finished saying" },
+  { id: 5, title: "Second Language", artist: "Caspian Row", album: "Interior", year: 2022, genre: "Indie", moods: ["anxious","hopeful"], match: 82, duration: "4:22", hue: 145, matchLine: "I learned to say I'm fine in seventeen different silences" },
+  { id: 6, title: "The Long Way Round", artist: "James Orr", album: "Cartography", year: 2019, genre: "Folk", moods: ["nostalgic","peaceful"], match: 79, duration: "6:14", hue: 38, matchLine: "We drove until the radio stopped knowing any songs" },
+  { id: 7, title: "Ghost Season", artist: "Nova & the Tide", album: "Permafrost", year: 2021, genre: "Indie Rock", moods: ["melancholic","raw"], match: 76, duration: "3:47", hue: 262, matchLine: "You haunt the rooms you used to fill with your laughter" },
+  { id: 8, title: "Daybreak Atlas", artist: "Elara Moon", album: "Waypoints", year: 2023, genre: "Electrofolk", moods: ["hopeful","dreamy"], match: 73, duration: "4:03", hue: 85, matchLine: "Something is beginning on the edges of this dark" },
+];
+
+const PLACEHOLDERS = [
+  "songs about missing someone at 3am…",
+  "that feeling of driving away and not looking back…",
+  "something hopeful but still a little sad…",
+  "lyrics about the ocean and goodbye…",
+  "a song that sounds like watching rain on a window…",
+  "about starting over in a new city…",
+];
+
+const SEED_SONGS = [
+  "Glass Hours — Maren Ellis", "River — Joni Mitchell",
+  "The Night Will Always Win — Manchester Orchestra",
+  "Motion Picture Soundtrack — Radiohead",
+  "Lua — Bright Eyes", "First Day of My Life — Bright Eyes",
+];
+
+// ─── AD COMPONENTS ───────────────────────────────────────────────────────────
+
+const STREAMING = [
+  { name: 'Spotify',     color: '#1DB954', bg: 'rgba(29,185,84,0.08)',  icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 14.36c-.24.38-.76.5-1.14.24-3.12-1.92-7.06-2.34-11.68-1.28-.44.1-.88-.18-.98-.62-.1-.44.18-.88.62-.98 5.06-1.16 9.4-.66 12.94 1.48.38.24.5.76.24 1.16zm1.24-2.76c-.3.46-.94.62-1.4.32-3.58-2.2-9.04-2.84-13.28-1.56-.52.16-1.08-.14-1.24-.66-.16-.52.14-1.08.66-1.24 4.84-1.46 10.86-.76 14.96 1.76.46.28.62.94.3 1.38zm.1-2.88C14 8.44 7.46 8.22 3.88 9.3c-.62.18-1.28-.18-1.46-.8-.18-.62.18-1.28.8-1.46 4.16-1.24 11.08-1 15.46 1.6.54.32.72 1.02.4 1.56-.34.54-1.04.72-1.58.4z' },
+  { name: 'Apple Music', color: '#FA2D48', bg: 'rgba(250,45,72,0.07)',  icon: 'M12 3a9 9 0 100 18A9 9 0 0012 3zm-1 13H9V8h2v8zm4 0h-2V8h2v8z' },
+  { name: 'YouTube',     color: '#FF0000', bg: 'rgba(255,0,0,0.07)',    icon: 'M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z' },
+  { name: 'Tidal',       color: '#26252B', bg: 'rgba(38,37,43,0.07)',   icon: 'M12 3L4 8l4 2.5L12 8l4 2.5 4-2.5L12 3zM4 13l4 2.5L12 13l4 2.5 4-2.5-4-2.5-4 2.5-4-2.5z' },
+];
+
+const SPONSORED_SONG = {
+  id: 99, title: "New Light", artist: "Clara & the Doves", album: "Patterns", year: 2024,
+  genre: "Indie Pop", moods: ["hopeful","dreamy"], match: null, duration: "3:28", hue: 32,
+  matchLine: "Every ending is a door that hasn't opened yet",
+  sponsored: true,
+  lyrics: [
+    { section: "Verse 1", lines: [
+      "I packed the last of winter into boxes",
+      "Left them by the door without a word",
+      "The calendar still shows a month I've finished",
+      "But I'm already somewhere I preferred",
+    ], highlight: [] },
+    { section: "Chorus", lines: [
+      "Every ending is a door that hasn't opened yet",
+      "Every loss is just a name I haven't learned",
+      "New light comes in sideways through the curtain",
+      "Into rooms I didn't know I'd earned",
+    ], highlight: [0, 1] },
+    { section: "Verse 2", lines: [
+      "The city looks different in the morning",
+      "When you've stopped pretending that you'll stay",
+      "I've been carrying the weight of someone else's season",
+      "Time to set it down and walk away",
+    ], highlight: [] },
+    { section: "Bridge", lines: [
+      "Not an ending",
+      "Just a turning of the page",
+      "Not a loss",
+      "Just the closing of a stage",
+    ], highlight: [] },
+    { section: "Outro", lines: ["New light", "New light"], highlight: [] },
+  ],
+};
+
+function SponsoredCard({ view, onSelect }) {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
+  const s = SPONSORED_SONG;
+  const c = `oklch(54% 0.20 ${s.hue})`;
+  const cs = `oklch(95% 0.06 ${s.hue})`;
+
+  if (view === 'list') return (
+    <div style={{ background: 'var(--surface)', border: '1.5px solid oklch(68% 0.155 78 / 0.35)', borderRadius: 14, overflow: 'hidden' }}>
+      {/* Top label row */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 14px 6px', borderBottom: '1px solid oklch(68% 0.155 78 / 0.15)', background: 'var(--gold-soft)' }}>
+        <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: '0.09em' }}>✦ Sponsored</span>
+        <button onClick={() => setDismissed(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', fontSize: 16, lineHeight: 1, padding: '0 2px' }} title="Dismiss">×</button>
+      </div>
+      {/* Content row */}
+      <div onClick={() => onSelect(s)} style={{ display: 'flex', alignItems: 'center', gap: 15, padding: '12px 18px', cursor: 'pointer' }}>
+        <div style={{ width: 46, height: 46, borderRadius: 8, background: `linear-gradient(145deg, oklch(80% 0.12 ${s.hue} / 0.4), oklch(54% 0.20 ${s.hue} / 0.3))`, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${c}22` }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke={c} strokeWidth="1.3" strokeOpacity="0.5"/><circle cx="12" cy="12" r="4" stroke={c} strokeWidth="1.3" strokeOpacity="0.65"/><circle cx="12" cy="12" r="1.8" fill={c} fillOpacity="0.85"/></svg>
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 500, fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.title}</div>
+          <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 1 }}>{s.artist} · <span style={{ color: 'var(--text-3)' }}>{s.album}</span></div>
+          <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 3, fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>&ldquo;{s.matchLine}&rdquo;</div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {s.moods.slice(0,1).map(id => { const m = MOODS.find(x => x.id === id); return m ? <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 100, background: moodSoft(m.hue), fontSize: 11, color: moodColor(m.hue), fontWeight: 500 }}><div style={{ width: 4, height: 4, borderRadius: '50%', background: moodColor(m.hue) }}/>{m.label}</span> : null; })}
+          <button style={{ padding: '7px 16px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}>Listen now</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div onClick={() => onSelect(s)} style={{ padding: '18px', background: 'var(--surface)', border: '1.5px solid oklch(68% 0.155 78 / 0.35)', borderRadius: 16, position: 'relative', cursor: 'pointer' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
+        <div style={{ width: 54, height: 54, borderRadius: 10, background: `linear-gradient(145deg, oklch(80% 0.12 ${s.hue} / 0.4), oklch(54% 0.20 ${s.hue} / 0.3))`, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${c}22` }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke={c} strokeWidth="1.3" strokeOpacity="0.5"/><circle cx="12" cy="12" r="4" stroke={c} strokeWidth="1.3" strokeOpacity="0.65"/><circle cx="12" cy="12" r="1.8" fill={c} fillOpacity="0.85"/></svg>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: '0.08em', background: 'var(--gold-soft)', padding: '3px 8px', borderRadius: 100 }}>Sponsored</span>
+          <button onClick={() => setDismissed(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, padding: '1px 4px' }}>×</button>
+        </div>
+      </div>
+      <div style={{ fontWeight: 500, fontSize: 15, marginBottom: 2 }}>{s.title}</div>
+      <div style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 10 }}>{s.artist}</div>
+      <p style={{ fontSize: 12, color: 'var(--text-3)', fontStyle: 'italic', lineHeight: 1.55, borderLeft: `2px solid ${c}55`, paddingLeft: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: 14 }}>
+        &ldquo;{s.matchLine}&rdquo;
+      </p>
+      <button style={{ width: '100%', padding: '9px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>Listen now</button>
+    </div>
+  );
+}
+
+function ListenOn({ song }) {
+  const [hovered, setHovered] = useState(null);
+  return (
+    <div className="fade-up" style={{ marginBottom: 22, animationDelay: '55ms' }}>
+      <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 11 }}>Listen on</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {STREAMING.map((svc, i) => (
+          <button key={svc.name}
+            onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)}
+            style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', border: `1.5px solid ${hovered === i ? svc.color : 'var(--border)'}`, borderRadius: 10, background: hovered === i ? svc.bg : 'var(--surface)', color: hovered === i ? svc.color : 'var(--text-2)', fontSize: 13, fontWeight: 500, cursor: 'pointer', transition: 'all 0.18s', fontFamily: 'var(--font-ui)' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill={hovered === i ? svc.color : 'oklch(62% 0.01 285)'} style={{ flexShrink: 0, transition: 'fill 0.18s' }}>
+              <path d={svc.icon}/>
+            </svg>
+            {svc.name}
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" style={{ opacity: 0.45, marginLeft: -2 }}>
+              <path d="M2 2h8v8M2 10L10 2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── ATOMS ───────────────────────────────────────────────────────────────────
+
+const Logo = ({ small, onClick }) => (
+  <div onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: small ? 7 : 10, cursor: onClick ? 'pointer' : 'default', userSelect: 'none' }}>
+    <svg width={small ? 20 : 26} height={small ? 20 : 26} viewBox="0 0 26 26" fill="none">
+      <path d="M13 2 L15.2 9.8 L23 9.8 L16.9 14.4 L19.1 22 L13 17.4 L6.9 22 L9.1 14.4 L3 9.8 L10.8 9.8 Z"
+        fill="oklch(48% 0.24 295 / 0.12)" stroke="oklch(48% 0.24 295)" strokeWidth="1.4" strokeLinejoin="round"/>
+      <circle cx="13" cy="13" r="2.2" fill="oklch(48% 0.24 295)"/>
+    </svg>
+    <span style={{ fontFamily: 'var(--font-brand)', fontSize: small ? 19 : 24, fontWeight: 500, letterSpacing: '-0.01em', color: 'var(--text)', lineHeight: 1, whiteSpace: 'nowrap' }}>
+      Lyrics Mage
+    </span>
+  </div>
+);
+
+const MatchRing = ({ score, size = 38 }) => {
+  const color = score >= 90 ? 'oklch(48% 0.24 295)' : score >= 80 ? 'oklch(52% 0.20 260)' : 'oklch(55% 0.16 230)';
+  const inner = size * 0.68;
+  return (
+    <div style={{ width: size, height: size, borderRadius: '50%', background: `conic-gradient(${color} ${score}%, var(--border-subtle) 0%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <div style={{ width: inner, height: inner, borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ fontSize: size * 0.24, fontWeight: 600, color, lineHeight: 1 }}>{score}</span>
+      </div>
+    </div>
+  );
+};
+
+const AlbumPlaceholder = ({ song, size = 52, radius = 8 }) => {
+  const c = `oklch(54% 0.20 ${song.hue})`;
+  const cs = `oklch(80% 0.12 ${song.hue})`;
+  return (
+    <div style={{ width: size, height: size, borderRadius: radius, background: `linear-gradient(145deg, ${cs}44, ${c}33)`, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${c}22`, overflow: 'hidden' }}>
+      <svg width={size * 0.46} height={size * 0.46} viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.5" stroke={c} strokeWidth="1.3" strokeOpacity="0.45"/>
+        <circle cx="12" cy="12" r="4.5" stroke={c} strokeWidth="1.3" strokeOpacity="0.6"/>
+        <circle cx="12" cy="12" r="1.8" fill={c} fillOpacity="0.85"/>
+      </svg>
+    </div>
+  );
+};
+
+const MoodPill = ({ mood, selected, onClick, small }) => {
+  const c = moodColor(mood.hue);
+  const s = moodSoft(mood.hue);
+  return (
+    <button className="chip-btn" onClick={onClick} style={{
+      display: 'flex', alignItems: 'center', gap: small ? 5 : 7,
+      padding: small ? '4px 10px' : '8px 15px',
+      border: `1.5px solid ${selected ? c : 'var(--border)'}`,
+      borderRadius: 100,
+      background: selected ? s : 'var(--surface)',
+      color: selected ? c : 'var(--text-2)',
+      fontSize: small ? 12 : 14, fontWeight: selected ? 500 : 400,
+      cursor: 'pointer',
+    }}>
+      <div style={{ width: small ? 5 : 7, height: small ? 5 : 7, borderRadius: '50%', background: c, opacity: selected ? 1 : 0.45, flexShrink: 0 }} />
+      {mood.label}
+    </button>
+  );
+};
+
+const BackBtn = ({ onClick, label = 'Back' }) => (
+  <button className="back-btn" onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-2)', fontSize: 14, padding: '6px 0', flexShrink: 0 }}>
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    {label}
+  </button>
+);
+
+// ─── SCREENS ─────────────────────────────────────────────────────────────────
+
+// All songs pool (real + sponsored) for autocomplete
+const ALL_SONGS_POOL = [
+  ...SONGS,
+  SPONSORED_SONG,
+  { id: 101, title: "River",                      artist: "Joni Mitchell",               hue: 195 },
+  { id: 102, title: "The Night Will Always Win",  artist: "Manchester Orchestra",         hue: 262 },
+  { id: 103, title: "Motion Picture Soundtrack",  artist: "Radiohead",                   hue: 285 },
+  { id: 104, title: "Lua",                        artist: "Bright Eyes",                 hue: 55  },
+  { id: 105, title: "First Day of My Life",       artist: "Bright Eyes",                 hue: 145 },
+  { id: 106, title: "Skinny Love",                artist: "Bon Iver",                    hue: 38  },
+  { id: 107, title: "Holocene",                   artist: "Bon Iver",                    hue: 195 },
+  { id: 108, title: "Landlocked Blues",           artist: "Bright Eyes",                 hue: 48  },
+  { id: 109, title: "No Surprises",               artist: "Radiohead",                   hue: 250 },
+  { id: 110, title: "Death With Dignity",         artist: "Sufjan Stevens",              hue: 310 },
+  { id: 111, title: "Fourth of July",             artist: "Sufjan Stevens",              hue: 30  },
+  { id: 112, title: "Fast Car",                   artist: "Tracy Chapman",               hue: 85  },
+  { id: 113, title: "The Sound of Silence",       artist: "Simon & Garfunkel",           hue: 230 },
+  { id: 114, title: "Fix You",                    artist: "Coldplay",                    hue: 195 },
+];
+
+function highlight(text, query) {
+  if (!query) return text;
+  const idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <strong style={{ color: 'var(--accent)', fontWeight: 600 }}>{text.slice(idx, idx + query.length)}</strong>
+      {text.slice(idx + query.length)}
+    </>
+  );
+}
+
+function SongAutocomplete({ seedSong, setSeedSong, onSearch }) {
+  const [inputFocused, setInputFocused] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(-1);
+  const inputRef = useRef();
+  const dropdownRef = useRef();
+
+  const suggestions = seedSong.trim().length > 0
+    ? ALL_SONGS_POOL.filter(s =>
+        s.title.toLowerCase().includes(seedSong.toLowerCase()) ||
+        s.artist.toLowerCase().includes(seedSong.toLowerCase())
+      ).slice(0, 7)
+    : [];
+
+  const showDropdown = inputFocused && suggestions.length > 0;
+
+  const pick = (s) => {
+    setSeedSong(`${s.title} — ${s.artist}`);
+    setActiveIdx(-1);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const handleKey = (e) => {
+    if (!showDropdown) { if (e.key === 'Enter') onSearch(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i + 1, suggestions.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIdx(i => Math.max(i - 1, -1)); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (activeIdx >= 0) pick(suggestions[activeIdx]); else onSearch(); }
+    else if (e.key === 'Escape') { setInputFocused(false); setActiveIdx(-1); }
+  };
+
+  return (
+    <div style={{ background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 14, padding: '20px', boxShadow: '0 2px 10px oklch(0% 0 0 / 0.06)' }}>
+      <div style={{ position: 'relative' }}>
+        {/* Input */}
+        <div style={{ display: 'flex', alignItems: 'center', border: `1.5px solid ${inputFocused ? 'oklch(65% 0.18 295)' : 'var(--border)'}`, borderRadius: showDropdown ? '10px 10px 0 0' : 10, overflow: 'visible', background: 'var(--bg)', transition: 'border-color 0.2s' }}>
+          <svg style={{ marginLeft: 13, flexShrink: 0 }} width="15" height="15" viewBox="0 0 18 18" fill="none">
+            <circle cx="8" cy="8" r="5.5" stroke={inputFocused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5" style={{ transition: 'stroke 0.2s' }}/>
+            <path d="M12.5 12.5L15.5 15.5" stroke={inputFocused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5" strokeLinecap="round" style={{ transition: 'stroke 0.2s' }}/>
+          </svg>
+          <input ref={inputRef} value={seedSong} onChange={e => { setSeedSong(e.target.value); setActiveIdx(-1); }}
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => setTimeout(() => setInputFocused(false), 150)}
+            onKeyDown={handleKey}
+            placeholder="Type a song title or artist…"
+            style={{ flex: 1, border: 'none', outline: 'none', padding: '13px 12px', fontSize: 15, fontWeight: 300, color: 'var(--text)', background: 'transparent' }}
+          />
+          {seedSong && (
+            <button onClick={() => { setSeedSong(''); inputRef.current?.focus(); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '0 12px', fontSize: 18, lineHeight: 1 }}>×</button>
+          )}
+        </div>
+
+        {/* Dropdown */}
+        {showDropdown && (
+          <div ref={dropdownRef} style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--surface)', border: '1.5px solid oklch(65% 0.18 295)', borderTop: 'none', borderRadius: '0 0 10px 10px', zIndex: 100, overflow: 'hidden', boxShadow: '0 8px 24px oklch(0% 0 0 / 0.1)' }}>
+            {suggestions.map((s, i) => (
+              <div key={s.id} onMouseDown={() => pick(s)}
+                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', cursor: 'pointer', background: i === activeIdx ? 'var(--accent-soft)' : 'transparent', borderTop: i === 0 ? 'none' : '1px solid var(--border-subtle)', transition: 'background 0.12s' }}
+                onMouseEnter={() => setActiveIdx(i)} onMouseLeave={() => setActiveIdx(-1)}>
+                {/* Mini album art */}
+                <div style={{ width: 34, height: 34, borderRadius: 6, background: `linear-gradient(135deg, oklch(85% 0.10 ${s.hue ?? 285} / 0.5), oklch(60% 0.18 ${s.hue ?? 285} / 0.3))`, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke={`oklch(54% 0.20 ${s.hue ?? 285})`} strokeWidth="1.5" strokeOpacity="0.6"/>
+                    <circle cx="12" cy="12" r="3" fill={`oklch(54% 0.20 ${s.hue ?? 285})`} fillOpacity="0.8"/>
+                  </svg>
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {highlight(s.title, seedSong)}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 1 }}>
+                    {highlight(s.artist, seedSong)}
+                    {s.album && <span style={{ color: 'var(--border)' }}> · </span>}
+                    {s.album && <span style={{ color: 'var(--text-3)' }}>{s.album}</span>}
+                  </div>
+                </div>
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0, opacity: i === activeIdx ? 0.7 : 0.25, transition: 'opacity 0.12s' }}>
+                  <path d="M3 7h8M7 3l4 4-4 4" stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Quick picks */}
+      {!seedSong && (
+        <>
+          <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8, marginTop: 14 }}>Quick picks:</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+            {SEED_SONGS.map(s => (
+              <button key={s} className="chip-btn" onClick={() => setSeedSong(s)} style={{ padding: '6px 12px', border: '1px solid var(--border)', borderRadius: 100, background: 'transparent', color: 'var(--text-2)', fontSize: 12, cursor: 'pointer' }}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {seedSong && (
+        <button className="search-btn-primary" onClick={onSearch} style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 500, cursor: 'pointer', marginTop: 14 }}>
+          Find similar songs →
+        </button>
+      )}
+    </div>
+  );
+}
+
+function HomeScreen({ onSearch }) {
+  const [mode, setMode] = useState('describe');
+  const [query, setQuery] = useState('');
+  const [selectedMoods, setSelectedMoods] = useState([]);
+  const [lyricText, setLyricText] = useState('');
+  const [seedSong, setSeedSong] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [phIdx, setPhIdx] = useState(0);
+  const [phVisible, setPhVisible] = useState(true);
+  const inputRef = useRef();
+
+  useEffect(() => {
+    if (mode !== 'describe') return;
+    const t = setInterval(() => {
+      setPhVisible(false);
+      setTimeout(() => { setPhIdx(i => (i + 1) % PLACEHOLDERS.length); setPhVisible(true); }, 300);
+    }, 3500);
+    return () => clearInterval(t);
+  }, [mode]);
+
+  const toggleMood = id => setSelectedMoods(m => m.includes(id) ? m.filter(x => x !== id) : [...m, id]);
+
+  const doSearch = () => {
+    const q = mode === 'describe' ? query : mode === 'mood' ? selectedMoods.map(id => MOODS.find(m => m.id === id)?.label).join(', ') : mode === 'lyric' ? lyricText : seedSong;
+    if (!q.trim() && selectedMoods.length === 0) return;
+    onSearch({ query: q, mode, selectedMoods });
+  };
+
+  const TABS = [
+    { id: 'describe', label: 'Describe it' },
+    { id: 'mood',     label: 'By mood'    },
+    { id: 'lyric',    label: 'Paste lyrics'},
+    { id: 'song',     label: 'Similar to…' },
+  ];
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: 'var(--bg)' }}>
+      {/* subtle radial bg */}
+      <div style={{ position: 'fixed', top: '30%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 400, background: 'radial-gradient(ellipse, oklch(48% 0.24 295 / 0.06) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }} />
+
+      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 620, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        {/* Brand */}
+        <div className="fade-up" style={{ textAlign: 'center', marginBottom: 52 }}>
+          <Logo />
+          <p style={{ marginTop: 14, color: 'var(--text-3)', fontSize: 15, fontWeight: 300, letterSpacing: '0.015em', fontFamily: 'var(--font-brand)', fontStyle: 'italic', position: 'relative', zIndex: 1 }}>
+            Find any song — by feeling, memory, or meaning.
+          </p>
+        </div>
+
+        {/* Card */}
+        <div className="fade-up" style={{ width: '100%', animationDelay: '80ms' }}>
+          {/* Mode tabs */}
+          <div style={{ display: 'flex', gap: 3, marginBottom: 14, background: 'var(--surface-2)', borderRadius: 11, padding: 4 }}>
+            {TABS.map(t => (
+              <button key={t.id} className="mode-tab" onClick={() => setMode(t.id)} style={{
+                flex: 1, padding: '8px 6px', border: 'none', borderRadius: 8,
+                background: mode === t.id ? 'var(--surface)' : 'transparent',
+                color: mode === t.id ? 'var(--text)' : 'var(--text-3)',
+                fontSize: 13, fontWeight: mode === t.id ? 500 : 400, cursor: 'pointer',
+                boxShadow: mode === t.id ? '0 1px 4px oklch(0% 0 0 / 0.08)' : 'none',
+              }}>{t.label}</button>
+            ))}
+          </div>
+
+          {/* DESCRIBE */}
+          {mode === 'describe' && (
+            <div style={{ position: 'relative' }}>
+              <div style={{ position: 'absolute', inset: -3, borderRadius: 17, background: `radial-gradient(ellipse at 50% 100%, oklch(48% 0.24 295 / ${focused ? 0.22 : 0}), transparent 70%)`, transition: 'opacity 0.5s', pointerEvents: 'none', animation: focused ? 'glow-pulse 2.5s ease-in-out infinite' : 'none', filter: 'blur(6px)', zIndex: 0 }} />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', background: 'var(--surface)', border: `1.5px solid ${focused ? 'oklch(65% 0.18 295)' : 'var(--border)'}`, borderRadius: 14, overflow: 'hidden', transition: 'border-color 0.35s', boxShadow: focused ? '0 4px 28px oklch(48% 0.24 295 / 0.14)' : '0 2px 10px oklch(0% 0 0 / 0.06)' }}>
+                <svg style={{ marginLeft: 18, flexShrink: 0, transition: 'all 0.3s' }} width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <circle cx="8" cy="8" r="5.5" stroke={focused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5"/>
+                  <path d="M12.5 12.5L15.5 15.5" stroke={focused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+                <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+                  <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)}
+                    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+                    onKeyDown={e => e.key === 'Enter' && doSearch()}
+                    placeholder=""
+                    style={{ width: '100%', border: 'none', outline: 'none', padding: '18px 12px', fontSize: 16, fontWeight: 300, color: 'var(--text)', background: 'transparent', letterSpacing: '0.01em' }} />
+                  {!query && (
+                    <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', fontSize: 16, fontWeight: 300, letterSpacing: '0.01em', pointerEvents: 'none', opacity: phVisible ? 1 : 0, transition: 'opacity 0.3s, transform 0.3s', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: '100%', textOverflow: 'ellipsis' }}>
+                      {PLACEHOLDERS[phIdx]}
+                    </span>
+                  )}
+                </div>
+                {query && <button onClick={() => setQuery('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '0 8px', fontSize: 18, lineHeight: 1, flexShrink: 0 }}>×</button>}
+                <button className="search-btn-primary" onClick={doSearch} style={{ margin: '8px 8px 8px 4px', padding: '10px 22px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 9, fontSize: 14, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  Search
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* MOOD */}
+          {mode === 'mood' && (
+            <div style={{ background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 14, padding: '20px', boxShadow: '0 2px 10px oklch(0% 0 0 / 0.06)' }}>
+              <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 14 }}>Select one or more moods</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+                {MOODS.map(m => <MoodPill key={m.id} mood={m} selected={selectedMoods.includes(m.id)} onClick={() => toggleMood(m.id)} />)}
+              </div>
+              {selectedMoods.length > 0 && (
+                <button className="search-btn-primary" onClick={doSearch} style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 500, cursor: 'pointer' }}>
+                  Find {selectedMoods.length} mood{selectedMoods.length > 1 ? 's' : ''} →
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* LYRIC */}
+          {mode === 'lyric' && (
+            <div style={{ background: 'var(--surface)', border: '1.5px solid var(--border)', borderRadius: 14, padding: '4px', boxShadow: '0 2px 10px oklch(0% 0 0 / 0.06)' }}>
+              <textarea value={lyricText} onChange={e => setLyricText(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && e.metaKey && doSearch()}
+                placeholder={"Paste a lyric snippet you remember — even a fragment or paraphrase works\n\n\"something about stars and feeling small…\""}
+                style={{ width: '100%', minHeight: 148, padding: '18px 20px', border: 'none', borderRadius: 12, fontSize: 15, fontWeight: 300, color: 'var(--text)', background: 'transparent', resize: 'none', outline: 'none', lineHeight: 1.65 }}
+                onFocus={e => e.currentTarget.parentElement.style.borderColor = 'oklch(65% 0.18 295)'}
+                onBlur={e => e.currentTarget.parentElement.style.borderColor = 'var(--border)'}
+              />
+              <div style={{ padding: '0 12px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-3)' }}>⌘ + Enter to search</span>
+                <button onClick={doSearch} disabled={!lyricText.trim()} style={{ padding: '9px 20px', background: lyricText.trim() ? 'var(--accent)' : 'var(--surface-2)', color: lyricText.trim() ? '#fff' : 'var(--text-3)', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 500, cursor: lyricText.trim() ? 'pointer' : 'default', transition: 'background 0.2s' }}>
+                  Find this song
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* SONG */}
+          {mode === 'song' && (
+            <SongAutocomplete seedSong={seedSong} setSeedSong={setSeedSong} onSearch={doSearch} />
+          )}
+        </div>
+
+        {/* Example chips (describe only) */}
+        {mode === 'describe' && !query && (
+          <div className="fade-up" style={{ marginTop: 30, textAlign: 'center', animationDelay: '160ms' }}>
+            <p style={{ fontSize: 11, color: 'var(--text-3)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Try</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, justifyContent: 'center' }}>
+              {["songs about leaving home", "feeling seen but alone", "road trip at golden hour", "letting go of an old self"].map(ex => (
+                <button key={ex} className="chip-btn" onClick={() => { setQuery(ex); setTimeout(() => inputRef.current?.focus(), 0); }} style={{ padding: '7px 14px', border: '1px solid var(--border)', borderRadius: 100, background: 'var(--surface)', color: 'var(--text-2)', fontSize: 13, cursor: 'pointer' }}>
+                  {ex}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────────────────────
+
+function ResultsScreen({ searchState, onSelectSong, onBack }) {
+  const [view, setView] = useState('list');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [activeGenres, setActiveGenres] = useState([]);
+  const [activeMoods, setActiveMoods] = useState(searchState.selectedMoods || []);
+  const [query, setQuery] = useState(searchState.query || '');
+
+  const genres = ['Indie', 'Folk', 'Pop', 'Rock', 'Electronic', 'Alt-Country'];
+  const toggleGenre = g => setActiveGenres(a => a.includes(g) ? a.filter(x => x !== g) : [...a, g]);
+
+  const songs = SONGS;
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      {/* Sticky header */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'oklch(98.5% 0.007 285 / 0.88)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div style={{ maxWidth: 920, margin: '0 auto', padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <BackBtn onClick={onBack} />
+          <Logo small onClick={onBack} />
+          <div style={{ flex: 1, position: 'relative' }}>
+            <svg style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} width="14" height="14" viewBox="0 0 18 18" fill="none">
+              <circle cx="8" cy="8" r="5.5" stroke="var(--text-3)" strokeWidth="1.5"/>
+              <path d="M12.5 12.5L15.5 15.5" stroke="var(--text-3)" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+            <input value={query} onChange={e => setQuery(e.target.value)}
+              style={{ width: '100%', padding: '9px 14px 9px 34px', border: '1.5px solid var(--border)', borderRadius: 10, fontSize: 14, fontWeight: 300, color: 'var(--text)', background: 'var(--surface)', outline: 'none' }}
+              onFocus={e => e.target.style.borderColor = 'oklch(65% 0.18 295)'}
+              onBlur={e => e.target.style.borderColor = 'var(--border)'}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 920, margin: '0 auto', padding: '22px 24px' }}>
+        {/* Filter / view row */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 6, flex: 1, flexWrap: 'wrap' }}>
+            {genres.map(g => (
+              <button key={g} className="chip-btn" onClick={() => toggleGenre(g)} style={{ padding: '6px 14px', border: `1.5px solid ${activeGenres.includes(g) ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 100, background: activeGenres.includes(g) ? 'var(--accent-soft)' : 'var(--surface)', color: activeGenres.includes(g) ? 'var(--accent)' : 'var(--text-2)', fontSize: 13, fontWeight: activeGenres.includes(g) ? 500 : 400, cursor: 'pointer' }}>
+                {g}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+            <button onClick={() => setFilterOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', border: '1.5px solid var(--border)', borderRadius: 9, background: 'var(--surface)', color: 'var(--text-2)', fontSize: 13, cursor: 'pointer' }}>
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M3 7h8M5 11h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+              More filters
+            </button>
+            <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 9, overflow: 'hidden' }}>
+              {['list','grid'].map(v => (
+                <button key={v} onClick={() => setView(v)} style={{ padding: '7px 10px', border: 'none', background: view === v ? 'var(--surface-2)' : 'var(--surface)', color: view === v ? 'var(--text)' : 'var(--text-3)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                  {v === 'list'
+                    ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
+                    : <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3"/><rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3"/><rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3"/><rect x="8" y="8" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.3"/></svg>
+                  }
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 16 }}>
+          <span style={{ fontWeight: 500, color: 'var(--text-2)' }}>{songs.length} songs</span> matched &ldquo;{query}&rdquo;
+        </p>
+
+        {/* LIST view */}
+        {view === 'list' && (
+          <div className="stagger-list" style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            {songs.map((song, i) => (<>
+              {i === 3 && <SponsoredCard view="list" onSelect={onSelectSong} />}
+              <div key={song.id} className="song-row" onClick={() => onSelectSong(song)}
+                style={{ display: 'flex', alignItems: 'center', gap: 15, padding: '13px 18px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 14, cursor: 'pointer' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums', minWidth: 16, textAlign: 'right', fontWeight: 500 }}>{i + 1}</span>
+                <AlbumPlaceholder song={song} size={46} radius={8} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 500, fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{song.title}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 1 }}>{song.artist} · <span style={{ color: 'var(--text-3)' }}>{song.album}</span></div>
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4, fontStyle: 'italic', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>&ldquo;{song.matchLine}&rdquo;</div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                  <div style={{ display: 'none', gap: 5 }} className="mood-pills">
+                    {song.moods.slice(0,2).map(id => {
+                      const m = MOODS.find(x => x.id === id);
+                      return m ? <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 100, background: moodSoft(m.hue), fontSize: 11, color: moodColor(m.hue), fontWeight: 500 }}><div style={{ width: 5, height: 5, borderRadius: '50%', background: moodColor(m.hue) }}/>{m.label}</span> : null;
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', gap: 5 }}>
+                    {song.moods.slice(0,2).map(id => {
+                      const m = MOODS.find(x => x.id === id);
+                      return m ? <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 100, background: moodSoft(m.hue), fontSize: 11, color: moodColor(m.hue), fontWeight: 500 }}><div style={{ width: 4, height: 4, borderRadius: '50%', background: moodColor(m.hue) }}/>{m.label}</span> : null;
+                    })}
+                  </div>
+                  <MatchRing score={song.match} size={34} />
+                  <span style={{ fontSize: 12, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums', minWidth: 32 }}>{song.duration}</span>
+                </div>
+              </div>
+            </>))}
+          </div>
+        )}
+
+        {/* GRID view */}
+        {view === 'grid' && (
+          <div className="stagger-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 12 }}>
+            {songs.map((song, i) => (<>
+              {i === 3 && <SponsoredCard view="grid" onSelect={onSelectSong} />}
+              <div key={song.id} className="song-card" onClick={() => onSelectSong(song)}
+                style={{ padding: '18px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 16, cursor: 'pointer' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
+                  <AlbumPlaceholder song={song} size={54} radius={10} />
+                  <MatchRing score={song.match} size={36} />
+                </div>
+                <div style={{ fontWeight: 500, fontSize: 15, marginBottom: 2 }}>{song.title}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 10 }}>{song.artist}</div>
+                <p style={{ fontSize: 12, color: 'var(--text-3)', fontStyle: 'italic', lineHeight: 1.55, borderLeft: `2px solid oklch(54% 0.20 ${song.hue} / 0.4)`, paddingLeft: 10, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: 12 }}>
+                  &ldquo;{song.matchLine}&rdquo;
+                </p>
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                  {song.moods.map(id => {
+                    const m = MOODS.find(x => x.id === id);
+                    return m ? <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '3px 8px', borderRadius: 100, background: moodSoft(m.hue), fontSize: 11, color: moodColor(m.hue) }}><div style={{ width: 4, height: 4, borderRadius: '50%', background: moodColor(m.hue) }}/>{m.label}</span> : null;
+                  })}
+                </div>
+              </div>
+            </>))}
+          </div>
+        )}
+      </div>
+
+      {/* Filter Panel */}
+      {filterOpen && (
+        <>
+          <div onClick={() => setFilterOpen(false)} style={{ position: 'fixed', inset: 0, background: 'oklch(0% 0 0 / 0.28)', backdropFilter: 'blur(4px)', zIndex: 80 }} className="fade-in" />
+          <div className="slide-right" style={{ position: 'fixed', right: 0, top: 0, bottom: 0, width: 310, background: 'var(--surface)', borderLeft: '1px solid var(--border)', padding: '24px', overflowY: 'auto', zIndex: 90, boxShadow: '-12px 0 48px oklch(0% 0 0 / 0.1)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
+              <span style={{ fontWeight: 600, fontSize: 16 }}>Filters</span>
+              <button onClick={() => setFilterOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', fontSize: 22, lineHeight: 1, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6 }}>×</button>
+            </div>
+
+            {/* Moods */}
+            <div style={{ marginBottom: 26 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 10 }}>Mood</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {MOODS.map(m => <MoodPill key={m.id} mood={m} small selected={activeMoods.includes(m.id)} onClick={() => setActiveMoods(a => a.includes(m.id) ? a.filter(x => x !== m.id) : [...a, m.id])} />)}
+              </div>
+            </div>
+
+            {/* Era */}
+            <div style={{ marginBottom: 26 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 10 }}>Era</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {['1970s','1980s','1990s','2000s','2010s','2020s'].map(e => (
+                  <button key={e} className="chip-btn filter-chip" style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 100, background: 'transparent', color: 'var(--text-2)', fontSize: 13, cursor: 'pointer' }}>{e}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* Language */}
+            <div style={{ marginBottom: 26 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 10 }}>Language</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {['English','Spanish','French','Portuguese','Other'].map(l => (
+                  <button key={l} className="chip-btn filter-chip" style={{ padding: '5px 12px', border: '1px solid var(--border)', borderRadius: 100, background: 'transparent', color: 'var(--text-2)', fontSize: 13, cursor: 'pointer' }}>{l}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* Match threshold */}
+            <div style={{ marginBottom: 28 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 12 }}>Minimum match</p>
+              <input type="range" min="50" max="100" defaultValue="70" style={{ width: '100%', accentColor: 'var(--accent)', height: 4 }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}><span>50%</span><span>100%</span></div>
+            </div>
+
+            <button className="search-btn-primary" onClick={() => setFilterOpen(false)} style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 500, cursor: 'pointer' }}>
+              Apply filters
+            </button>
+            <button onClick={() => setFilterOpen(false)} style={{ width: '100%', padding: '10px', background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', marginTop: 8 }}>
+              Clear all
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ─── DETAIL ───────────────────────────────────────────────────────────────────
+
+function DetailScreen({ song, onBack }) {
+  const [tab, setTab] = useState('lyrics');
+  const related = SONGS.filter(s => s.id !== song.id).slice(0, 3);
+  const accentC = `oklch(54% 0.20 ${song.hue})`;
+  const accentS = `oklch(95% 0.06 ${song.hue})`;
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      {/* Header */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'oklch(98.5% 0.007 285 / 0.88)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div style={{ maxWidth: 740, margin: '0 auto', padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <BackBtn onClick={onBack} label="Results" />
+          <Logo small onClick={onBack} />
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 740, margin: '0 auto', padding: '32px 24px 64px' }}>
+        {/* Song hero */}
+        <div className="fade-up" style={{ display: 'flex', gap: 24, marginBottom: 28, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <AlbumPlaceholder song={song} size={108} radius={16} />
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <h1 style={{ fontFamily: 'var(--font-brand)', fontSize: 36, fontWeight: 500, lineHeight: 1.08, marginBottom: 6, letterSpacing: '-0.01em' }}>{song.title}</h1>
+            <p style={{ fontSize: 17, color: 'var(--text-2)', marginBottom: 3 }}>{song.artist}</p>
+            <p style={{ fontSize: 14, color: 'var(--text-3)', marginBottom: 18 }}>{song.album} · {song.year} · {song.genre}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+              {song.sponsored && (
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', background: 'var(--gold-soft)', border: '1px solid oklch(68% 0.155 78 / 0.25)', borderRadius: 100, fontSize: 11, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>✦ Sponsored</span>
+              )}
+              {!song.sponsored && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', background: 'var(--accent-soft)', borderRadius: 10 }}>
+                  <MatchRing score={song.match} size={36} />
+                  <div>
+                    <div style={{ fontSize: 13, color: 'var(--accent)', fontWeight: 600 }}>{song.match}% match</div>
+                    <div style={{ fontSize: 11, color: 'var(--accent-mid)' }}>Semantic similarity</div>
+                  </div>
+                </div>
+              )}
+              {song.moods.map(id => {
+                const m = MOODS.find(x => x.id === id);
+                return m ? <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', borderRadius: 100, background: moodSoft(m.hue), fontSize: 13, color: moodColor(m.hue), fontWeight: 500 }}><div style={{ width: 6, height: 6, borderRadius: '50%', background: moodColor(m.hue) }}/>{m.label}</span> : null;
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Listen on */}
+        <ListenOn song={song} />
+
+        {/* Why matched / Featured card */}
+        <div className="fade-up" style={{ padding: '16px 18px', background: song.sponsored ? 'var(--gold-soft)' : 'var(--gold-soft)', border: '1px solid oklch(68% 0.155 78 / 0.22)', borderRadius: 12, marginBottom: 26, animationDelay: '70ms' }}>
+          <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--gold)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 7 }}>
+            {song.sponsored ? '✦ Featured track' : '✦ Why this matched'}
+          </p>
+          <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.65 }}>
+            {song.sponsored
+              ? 'This track is promoted by the artist. It was selected because it shares themes of hope, change, and new beginnings — closely related to your search.'
+              : 'This song captures the emotional weight of waiting and the quiet way hope can calcify into habit. The lyrical imagery of ordinary domestic life holding unspoken grief aligns closely with your search.'}
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div className="fade-up" style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: 26, animationDelay: '90ms' }}>
+          {[['lyrics','Lyrics'],['about','About'],['similar','Similar songs']].map(([id, label]) => (
+            <button key={id} className={`tab-btn ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}
+              style={{ padding: '10px 20px', border: 'none', background: 'none', fontSize: 14, fontWeight: tab === id ? 600 : 400, color: tab === id ? 'var(--accent)' : 'var(--text-3)', cursor: 'pointer', marginBottom: -1 }}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* LYRICS */}
+        {tab === 'lyrics' && song.lyrics && (
+          <div className="stagger-list">
+            {song.lyrics.map((section, si) => (
+              <div key={si} style={{ marginBottom: 26 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 10 }}>{section.section}</p>
+                <div style={{ padding: section.highlight?.length ? '14px 18px' : '0 2px', background: section.highlight?.length ? 'oklch(48% 0.24 295 / 0.04)' : 'transparent', borderRadius: section.highlight?.length ? 12 : 0, borderLeft: section.highlight?.length ? '3px solid oklch(48% 0.24 295 / 0.5)' : 'none' }}>
+                  {section.lines.map((line, li) => (
+                    line === ''
+                      ? <div key={li} style={{ height: '0.7em' }} />
+                      : section.highlight?.includes(li)
+                        ? <p key={li} style={{ fontSize: 16, lineHeight: 1.85, userSelect: 'text' }}><mark style={{ background: 'oklch(68% 0.155 78 / 0.28)', borderRadius: 4, padding: '1px 4px', color: 'var(--text)' }}>{line}</mark></p>
+                        : <p key={li} style={{ fontSize: 16, lineHeight: 1.85, color: 'var(--text)', userSelect: 'text' }}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ABOUT */}
+        {tab === 'about' && (
+          <div className="fade-in">
+            <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.75, marginBottom: 18 }}>
+              <em style={{ fontStyle: 'italic' }}>{song.title}</em> is a track from {song.artist}'s album <em>{song.album}</em>, released in {song.year}. The song explores themes of quiet resignation and the way ordinary rituals can hold profound emotional weight that goes unspoken.
+            </p>
+            <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.75, marginBottom: 26 }}>
+              Sparse instrumentation — acoustic guitar, brushed percussion, layered vocal harmonics — mirrors the lyrical restraint, creating space for the listener to inhabit the song's emotional core without being told how to feel.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              {[['Duration', song.duration], ['Genre', song.genre], ['Released', song.year], ['Album', song.album]].map(([k, v]) => (
+                <div key={k} style={{ padding: '14px 16px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
+                  <div style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>{k}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500 }}>{v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* SIMILAR */}
+        {tab === 'similar' && (
+          <div className="stagger-list" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {related.map(s => (
+              <div key={s.id} className="related-row" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '13px 16px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 12, cursor: 'pointer' }}>
+                <AlbumPlaceholder song={s} size={44} radius={8} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 500, fontSize: 14 }}>{s.title}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-2)' }}>{s.artist}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', fontStyle: 'italic', marginTop: 2 }}>&ldquo;{s.matchLine}&rdquo;</div>
+                </div>
+                <MatchRing score={s.match} size={32} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── EMPTY ────────────────────────────────────────────────────────────────────
+
+function EmptyScreen({ query, onBack }) {
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ padding: '11px 24px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <BackBtn onClick={onBack} />
+        <Logo small onClick={onBack} />
+      </div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 24px', textAlign: 'center' }}>
+        <div className="fade-up" style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--surface-2)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 22 }}>
+          <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+            <path d="M14 2 L16.2 9.8 L24 9.8 L17.9 14.4 L20.1 22 L14 17.4 L7.9 22 L10.1 14.4 L4 9.8 L11.8 9.8 Z" stroke="var(--text-3)" strokeWidth="1.3" strokeLinejoin="round" fill="none" strokeDasharray="3 2"/>
+          </svg>
+        </div>
+        <h2 className="fade-up" style={{ fontFamily: 'var(--font-brand)', fontSize: 28, fontWeight: 500, marginBottom: 16, animationDelay: '60ms' }}>No spell found</h2>
+        <p className="fade-up" style={{ color: 'var(--text-2)', fontSize: 15, maxWidth: 340, lineHeight: 1.65, marginBottom: 32, animationDelay: '110ms' }}>
+          Nothing matched &ldquo;{query}&rdquo;. Try describing a feeling or scene rather than exact words.
+        </p>
+        <div className="fade-up stagger-list" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 360, animationDelay: '150ms' }}>
+          {["Describe an emotion or memory", "Try a mood tag", "Paste lyrics you half-remember", "Search for a similar song"].map((s, i) => (
+            <button key={s} onClick={onBack} style={{ padding: '12px 18px', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--surface)', color: 'var(--text-2)', fontSize: 14, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10 }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-2)'; }}>
+              <span style={{ color: 'var(--accent)', fontSize: 16 }}>✦</span> {s}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentHue": 295,
+  "cornerRadius": 14,
+  "fontScale": 1,
+  "density": "comfortable"
+}/*EDITMODE-END*/;
+
+function App() {
+  const [screen, setScreen] = useState(() => { const s = localStorage.getItem('lm-screen'); return (s === 'results' || s === 'detail') ? 'home' : s || 'home'; });
+  const [searchState, setSearchState] = useState(null);
+  const [selectedSong, setSelectedSong] = useState(null);
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+  const [tweaksOpen, setTweaksOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('lm-theme') === 'dark');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    localStorage.setItem('lm-theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
+
+  useEffect(() => { localStorage.setItem('lm-screen', screen); }, [screen]);
+
+  useEffect(() => {
+    const handler = ({ data }) => {
+      if (data?.type === '__activate_edit_mode')   setTweaksOpen(true);
+      if (data?.type === '__deactivate_edit_mode') setTweaksOpen(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const setTweak = (key, val) => {
+    const next = { ...tweaks, [key]: val };
+    setTweaks(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { [key]: val } }, '*');
+  };
+
+  const accentStr = `oklch(${darkMode ? 64 : 48}% 0.23 ${tweaks.accentHue})`;
+  const densityPad = tweaks.density === 'compact' ? '0.85' : tweaks.density === 'spacious' ? '1.15' : '1';
+
+  const handleSearch = (state) => {
+    setSearchState(state);
+    const q = state.query?.toLowerCase() || '';
+    setScreen(q === 'empty' || q === 'zzz' ? 'empty' : 'results');
+  };
+
+  return (
+    <div style={{
+      '--accent': accentStr,
+      '--accent-soft': darkMode ? `oklch(26% 0.07 ${tweaks.accentHue})` : `oklch(95.5% 0.055 ${tweaks.accentHue})`,
+      '--accent-mid': darkMode ? `oklch(58% 0.14 ${tweaks.accentHue})` : `oklch(74% 0.13 ${tweaks.accentHue})`,
+      '--accent-hover': darkMode ? `oklch(70% 0.20 ${tweaks.accentHue})` : `oklch(42% 0.27 ${tweaks.accentHue})`,
+      '--radius': tweaks.cornerRadius + 'px',
+      fontSize: tweaks.fontScale * 16,
+      lineHeight: densityPad,
+    }}>
+      {screen === 'home'    && <HomeScreen    onSearch={handleSearch} />}
+      {screen === 'results' && <ResultsScreen searchState={searchState} onSelectSong={s => { setSelectedSong(s); setScreen('detail'); }} onBack={() => setScreen('home')} />}
+      {screen === 'detail'  && <DetailScreen  song={selectedSong} onBack={() => setScreen('results')} />}
+      {screen === 'empty'   && <EmptyScreen   query={searchState?.query} onBack={() => setScreen('home')} />}
+
+      {/* Theme toggle */}
+      <button className="theme-toggle" onClick={() => setDarkMode(d => !d)} title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
+        {darkMode
+          ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="1.8"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+          : <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        }
+      </button>}
+
+      {/* Tweaks panel */}
+      {tweaksOpen && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: '20px', width: 258, boxShadow: '0 16px 48px oklch(0% 0 0 / 0.14)', fontFamily: 'var(--font-ui)' }}>
+          <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 18, color: 'var(--text)' }}>Tweaks</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div>
+              <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8 }}>Accent color</p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {[[295,'Violet'],[250,'Blue'],[165,'Teal'],[25,'Coral'],[340,'Rose'],[85,'Amber']].map(([h, label]) => (
+                  <button key={h} title={label} onClick={() => setTweak('accentHue', h)} style={{ width: 26, height: 26, borderRadius: '50%', background: `oklch(52% 0.22 ${h})`, border: tweaks.accentHue === h ? '3px solid var(--text)' : '2px solid transparent', cursor: 'pointer', outline: 'none', flexShrink: 0 }} />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8 }}>Corner radius: {tweaks.cornerRadius}px</p>
+              <input type="range" min="4" max="22" value={tweaks.cornerRadius} onChange={e => setTweak('cornerRadius', +e.target.value)} style={{ width: '100%', accentColor: accentStr }} />
+            </div>
+            <div>
+              <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8 }}>Text size</p>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {[['S', 0.88],['M', 1],['L', 1.1]].map(([l, v]) => (
+                  <button key={l} onClick={() => setTweak('fontScale', v)} style={{ flex: 1, padding: '6px', border: '1px solid var(--border)', borderRadius: 7, background: tweaks.fontScale === v ? 'var(--accent-soft)' : 'transparent', color: tweaks.fontScale === v ? accentStr : 'var(--text-2)', fontFamily: 'var(--font-ui)', cursor: 'pointer', fontSize: 13, fontWeight: tweaks.fontScale === v ? 500 : 400 }}>{l}</button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 8 }}>Density</p>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {['compact','comfortable','spacious'].map(d => (
+                  <button key={d} onClick={() => setTweak('density', d)} style={{ flex: 1, padding: '6px 4px', border: '1px solid var(--border)', borderRadius: 7, background: tweaks.density === d ? 'var(--accent-soft)' : 'transparent', color: tweaks.density === d ? accentStr : 'var(--text-2)', fontFamily: 'var(--font-ui)', cursor: 'pointer', fontSize: 11, fontWeight: tweaks.density === d ? 500 : 400, textTransform: 'capitalize' }}>{d}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
