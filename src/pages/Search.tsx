@@ -190,13 +190,6 @@ export default function Search() {
   const [phVisible, setPhVisible] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('lm-theme') === 'dark');
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
-    localStorage.setItem('lm-theme', darkMode ? 'dark' : 'light');
-  }, [darkMode]);
-
   useEffect(() => {
     if (mode !== 'describe') return;
     const t = setInterval(() => {
@@ -238,18 +231,6 @@ export default function Search() {
 
   return (
     <div className="min-h-screen">
-      {/* Theme toggle */}
-      <button 
-        className="theme-toggle" 
-        onClick={() => setDarkMode(d => !d)} 
-        title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-      >
-        {darkMode
-          ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="1.8"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
-          : <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-        }
-      </button>
-
       {screen === 'home' && (
         <div className="min-h-screen flex flex-col items-center justify-center px-6 py-10 bg-[var(--bg)] relative overflow-hidden">
           <div className="fixed top-[30%] left-1/2 -translate-x-1/2 w-[600px] h-[400px] pointer-events-none z-0" 
