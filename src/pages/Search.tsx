@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { searchSongs, listSongs } from '../api'
-import type { SimilarSong, Song } from '../types'
+import { searchSongs } from '../api'
+import type { SimilarSong } from '../types'
 import { Logo, MatchRing, AlbumPlaceholder, MoodPill, BackBtn } from '../components/Atoms'
+import { useNavigate } from 'react-router-dom'
 
 // --- CONSTANTS ---
 
@@ -63,26 +64,24 @@ function Highlight({ text, query }: { text: string, query: string }) {
 
 // --- COMPONENTS ---
 
+import { useWebSocket } from '../context/WebSocketContext'
+
 function SongAutocomplete({ seedSong, setSeedSong, onSearch }: { seedSong: string, setSeedSong: (s: string) => void, onSearch: () => void }) {
   const [inputFocused, setInputFocused] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
-  const [suggestions, setSuggestions] = useState<Song[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const { send, autocompleteResults } = useWebSocket();
 
   useEffect(() => {
     if (seedSong.trim().length > 0) {
-      listSongs({ title: seedSong, limit: 7 }).then(data => {
-        setSuggestions(data.songs);
-      });
-    } else {
-      setSuggestions([]);
+      send({ type: 'autocomplete', query: seedSong });
     }
-  }, [seedSong]);
+  }, [seedSong, send]);
 
-  const showDropdown = inputFocused && suggestions.length > 0;
+  const showDropdown = inputFocused && autocompleteResults.length > 0;
 
-  const pick = (s: Song) => {
+  const pick = (s: { title: string, artist: string }) => {
     setSeedSong(`${s.title} — ${s.artist}`);
     setActiveIdx(-1);
     setInputFocused(false);
@@ -90,19 +89,19 @@ function SongAutocomplete({ seedSong, setSeedSong, onSearch }: { seedSong: strin
 
   const handleKey = (e: React.KeyboardEvent) => {
     if (!showDropdown) { if (e.key === 'Enter') onSearch(); return; }
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i + 1, suggestions.length - 1)); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i + 1, autocompleteResults.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIdx(i => Math.max(i - 1, -1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (activeIdx >= 0) pick(suggestions[activeIdx]); else onSearch(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (activeIdx >= 0) pick(autocompleteResults[activeIdx]); else onSearch(); }
     else if (e.key === 'Escape') { setInputFocused(false); setActiveIdx(-1); }
   };
 
   return (
     <div className="bg-[var(--surface)] border-[1.5px] border-[var(--border)] rounded-[14px] p-5 shadow-[0_2px_10px_oklch(0%_0_0_/_0.06)]">
       <div className="relative">
-        <div className={`flex items-center bg-[var(--bg)] border-[1.5px] transition-all ${inputFocused ? 'border-[oklch(65%_0.18_295)]' : 'border-[var(--border)]'} ${showDropdown ? 'rounded-[10px_10px_0_0]' : 'rounded-lg'}`}>
+        <div className={`flex items-center bg-[var(--bg)] border-[1.5px] transition-all ${inputFocused ? 'border-[var(--accent-focus)]' : 'border-[var(--border)]'} ${showDropdown ? 'rounded-[10px_10px_0_0]' : 'rounded-lg'}`}>
           <svg className="ml-3.5 shrink-0" width="15" height="15" viewBox="0 0 18 18" fill="none">
-            <circle cx="8" cy="8" r="5.5" stroke={inputFocused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5"/>
-            <path d="M12.5 12.5L15.5 15.5" stroke={inputFocused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5" strokeLinecap="round"/>
+            <circle cx="8" cy="8" r="5.5" stroke={inputFocused ? "var(--accent)" : "var(--text-3)"} strokeWidth="1.5"/>
+            <path d="M12.5 12.5L15.5 15.5" stroke={inputFocused ? "var(--accent)" : "var(--text-3)"} strokeWidth="1.5" strokeLinecap="round"/>
           </svg>
           <input 
             ref={inputRef}
@@ -120,14 +119,14 @@ function SongAutocomplete({ seedSong, setSeedSong, onSearch }: { seedSong: strin
         </div>
 
         {showDropdown && (
-          <div ref={dropdownRef} className="absolute top-full left-0 right-0 bg-[var(--surface)] border-[1.5px] border-[oklch(65%_0.18_295)] border-t-0 rounded-[0_0_10px_10px] z-[100] overflow-hidden shadow-[0_8px_24px_oklch(0%_0_0_/_0.1)]">
-            {suggestions.map((s, i) => (
+          <div ref={dropdownRef} className="absolute top-full left-0 right-0 bg-[var(--surface)] border-[1.5px] border-[var(--accent-focus)] border-t-0 rounded-[0_0_10px_10px] z-[100] overflow-hidden shadow-[0_8px_24px_oklch(0%_0_0_/_0.1)]">
+            {autocompleteResults.map((s, i) => (
               <div 
-                key={s.id} 
+                key={`${s.title}-${s.artist}`} 
                 onMouseDown={() => pick(s)}
                 className={`flex items-center gap-3 p-[11px_14px] cursor-pointer transition-colors border-t border-[var(--border-subtle)] first:border-t-0 ${i === activeIdx ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--accent-soft)]'}`}
               >
-                <AlbumPlaceholder hue={getHue(s.id)} size={34} radius={6} />
+                <AlbumPlaceholder hue={getHue(`${s.title}-${s.artist}`)} size={34} radius={6} />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-[var(--text)] truncate">
                     <Highlight text={s.title} query={seedSong} />
@@ -171,6 +170,7 @@ function SongAutocomplete({ seedSong, setSeedSong, onSearch }: { seedSong: strin
 }
 
 export default function Search() {
+  const navigate = useNavigate();
   const [screen, setScreen] = useState<'home' | 'results' | 'detail' | 'empty'>('home');
   const [mode, setMode] = useState<'describe' | 'mood' | 'lyric' | 'song'>('describe');
   const [query, setQuery] = useState('');
@@ -234,8 +234,23 @@ export default function Search() {
       {screen === 'home' && (
         <div className="min-h-screen flex flex-col items-center justify-center px-6 py-10 bg-[var(--bg)] relative overflow-hidden">
           <div className="fixed top-[30%] left-1/2 -translate-x-1/2 w-[600px] h-[400px] pointer-events-none z-0" 
-               style={{ background: 'radial-gradient(ellipse, oklch(48% 0.24 295 / 0.06) 0%, transparent 70%)' }} />
+               style={{ background: 'radial-gradient(ellipse, var(--accent-glow-subtle) 0%, transparent 70%)' }} />
           
+          <div className="absolute top-[18px] right-[76px] flex items-center gap-5">
+            <button 
+              onClick={() => navigate('/songs')}
+              className="text-[13px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors cursor-pointer font-medium"
+            >
+              Library
+            </button>
+            <button 
+              onClick={() => navigate('/admin')}
+              className="text-[13px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors cursor-pointer font-medium"
+            >
+              Admin
+            </button>
+          </div>
+
           <div className="relative z-10 w-full max-w-[620px] flex flex-col items-center">
             <div className="fade-up text-center mb-[52px]">
               <Logo onClick={() => setScreen('home')} />
@@ -270,10 +285,10 @@ export default function Search() {
                 <div className="relative">
                   <div className={`absolute -inset-[3px] rounded-[17px] transition-opacity duration-500 pointer-events-none blur-md z-0 ${focused ? 'opacity-100 animate-[glow-pulse_2.5s_ease-in-out_infinite]' : 'opacity-0'}`}
                        style={{ background: 'radial-gradient(ellipse at 50% 100%, oklch(48% 0.24 295 / 0.22), transparent 70%)' }} />
-                  <div className={`relative z-10 flex items-center bg-[var(--surface)] border-[1.5px] rounded-[14px] overflow-hidden transition-all duration-350 ${focused ? 'border-[oklch(65%_0.18_295)] shadow-[0_4px_28px_oklch(48%_0.24_295_/_0.14)]' : 'border-[var(--border)] shadow-[0_2px_10px_oklch(0%_0_0_/_0.06)]'}`}>
+                  <div className={`relative z-10 flex items-center bg-[var(--surface)] border-[1.5px] rounded-[14px] overflow-hidden transition-all duration-350 ${focused ? 'border-[var(--accent-focus)] shadow-[0_4px_28px_oklch(48%_0.24_295_/_0.14)]' : 'border-[var(--border)] shadow-[0_2px_10px_oklch(0%_0_0_/_0.06)]'}`}>
                     <svg className="ml-4.5 shrink-0 transition-all duration-300" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                      <circle cx="8" cy="8" r="5.5" stroke={focused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5"/>
-                      <path d="M12.5 12.5L15.5 15.5" stroke={focused ? "oklch(48% 0.24 295)" : "var(--text-3)"} strokeWidth="1.5" strokeLinecap="round"/>
+                      <circle cx="8" cy="8" r="5.5" stroke={focused ? "var(--accent)" : "var(--text-3)"} strokeWidth="1.5"/>
+                      <path d="M12.5 12.5L15.5 15.5" stroke={focused ? "var(--accent)" : "var(--text-3)"} strokeWidth="1.5" strokeLinecap="round"/>
                     </svg>
                     <div className="flex-1 relative overflow-hidden">
                       <input 
@@ -383,7 +398,7 @@ export default function Search() {
 
       {screen === 'results' && (
         <div className="min-h-screen bg-[var(--bg)]">
-          <div className="sticky top-0 z-50 bg-[oklch(98.5%_0.007_285_/_0.88)] backdrop-blur-[18px] border-b border-[var(--border-subtle)]">
+          <div className="sticky top-0 z-50 bg-[var(--bg-glass)] backdrop-blur-[18px] border-b border-[var(--border-subtle)]">
             <div className="max-w-[920px] mx-auto py-[11px] px-6 flex items-center gap-3.5">
               <BackBtn onClick={() => setScreen('home')} />
               <Logo small onClick={() => setScreen('home')} />
@@ -396,9 +411,15 @@ export default function Search() {
                   value={query} 
                   onChange={e => setQuery(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && doSearch()}
-                  className="w-full py-[9px] pr-3.5 pl-[34px] border-[1.5px] border-[var(--border)] rounded-lg text-sm font-light text-[var(--text)] bg-[var(--surface)] outline-none focus:border-[oklch(65%_0.18_295)]"
+                  className="w-full py-[9px] pr-3.5 pl-[34px] border-[1.5px] border-[var(--border)] rounded-lg text-sm font-light text-[var(--text)] bg-[var(--surface)] outline-none focus:border-[var(--accent-focus)]"
                 />
               </div>
+              <button 
+                onClick={() => navigate('/admin')}
+                className="text-[13px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors ml-2 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Admin
+              </button>
             </div>
           </div>
 
@@ -513,7 +534,7 @@ export default function Search() {
 
       {screen === 'detail' && selectedSong && (
         <div className="min-h-screen bg-[var(--bg)]">
-          <div className="sticky top-0 z-50 bg-[oklch(98.5%_0.007_285_/_0.88)] backdrop-blur-[18px] border-b border-[var(--border-subtle)]">
+          <div className="sticky top-0 z-50 bg-[var(--bg-glass)] backdrop-blur-[18px] border-b border-[var(--border-subtle)]">
             <div className="max-w-[740px] mx-auto py-[11px] px-6 flex items-center gap-3">
               <BackBtn onClick={() => setScreen('results')} label="Results" />
               <Logo small onClick={() => setScreen('home')} />
@@ -612,13 +633,47 @@ export default function Search() {
                 <p className="text-[15px] text-[var(--text-2)] leading-[1.75] mb-4">
                   <em className="italic">{selectedSong.song.title}</em> by {selectedSong.song.artist}.
                 </p>
-                <div className="grid grid-cols-2 gap-2.5">
+                
+                <h3 className="text-[11px] font-semibold text-[var(--text-3)] uppercase tracking-wider mb-2 mt-6">General</h3>
+                <div className="grid grid-cols-2 gap-2.5 mb-4">
                   {[
                     ['Artist', selectedSong.song.artist],
                     ['Sources', selectedSong.song.sources.join(', ')],
+                    ['Language', selectedSong.song.language || 'Unknown'],
+                    ['Explicit', selectedSong.song.explicit == null ? 'Unknown' : selectedSong.song.explicit ? 'Yes' : 'No'],
                     ['Added', new Date(selectedSong.song.created_at).toLocaleDateString()],
                   ].map(([k, v]) => (
                     <div key={k} className="p-3.5 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-lg">
+                      <div className="text-[10px] text-[var(--text-3)] uppercase tracking-wider mb-1 font-semibold">{k}</div>
+                      <div className="text-[14px] font-medium">{v}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <h3 className="text-[11px] font-semibold text-[var(--text-3)] uppercase tracking-wider mb-2 mt-6">Lyric Analysis</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
+                  {[
+                    ['Word Count', selectedSong.song.word_count?.toString()],
+                    ['Repetition', selectedSong.song.repetition_score?.toFixed(2)],
+                    ['Lexical Diversity', selectedSong.song.lexical_diversity?.toFixed(2)],
+                    ['Avg Line Length', selectedSong.song.avg_line_length?.toFixed(1)],
+                    ['Rhyme Density', selectedSong.song.rhyme_density?.toFixed(2)],
+                  ].map(([k, v]) => v && (
+                    <div key={k as string} className="p-3.5 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-lg">
+                      <div className="text-[10px] text-[var(--text-3)] uppercase tracking-wider mb-1 font-semibold">{k}</div>
+                      <div className="text-[14px] font-medium">{v}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <h3 className="text-[11px] font-semibold text-[var(--text-3)] uppercase tracking-wider mb-2 mt-6">Emotion</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {[
+                    ['Dominant', selectedSong.song.dominant_emotion],
+                    ['Valence', selectedSong.song.valence?.toFixed(2)],
+                    ['Arousal', selectedSong.song.arousal?.toFixed(2)],
+                  ].map(([k, v]) => v && (
+                    <div key={k as string} className="p-3.5 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-lg">
                       <div className="text-[10px] text-[var(--text-3)] uppercase tracking-wider mb-1 font-semibold">{k}</div>
                       <div className="text-[14px] font-medium">{v}</div>
                     </div>
