@@ -119,7 +119,7 @@ function SongAutocomplete({ seedSong, setSeedSong, onSearch }: { seedSong: strin
         </div>
 
         {showDropdown && (
-          <div ref={dropdownRef} className="absolute top-full left-0 right-0 bg-[var(--surface)] border-[1.5px] border-[var(--accent-focus)] border-t-0 rounded-[0_0_10px_10px] z-[100] overflow-hidden shadow-[0_8px_24px_oklch(0%_0_0_/_0.1)]">
+          <div ref={dropdownRef} className="absolute top-full left-0 right-0 bg-[var(--surface)] border-[1.5px] border-[var(--accent-focus)] border-t-0 rounded-[0_0_10px_10px] z-[100] overflow-y-auto overflow-x-hidden max-h-[320px] shadow-[0_8px_24px_oklch(0%_0_0_/_0.1)]">
             {autocompleteResults.map((s, i) => (
               <div 
                 key={`${s.title}-${s.artist}`} 
@@ -563,13 +563,13 @@ export default function Search() {
               <p className="text-[11px] font-semibold text-[var(--text-3)] uppercase tracking-[0.09em] mb-3">Listen on</p>
               <div className="flex gap-2 flex-wrap">
                 {[
-                  { name: 'Spotify', color: '#1DB954', bg: 'rgba(29,185,84,0.08)' },
-                  { name: 'Apple Music', color: '#FA2D48', bg: 'rgba(250,45,72,0.07)' },
-                  { name: 'YouTube', color: '#FF0000', bg: 'rgba(255,0,0,0.07)' },
+                  { name: 'Spotify', color: '#1DB954', bg: 'rgba(29,185,84,0.08)', getHref: (artist: string, title: string) => `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}` },
+                  { name: 'Apple Music', color: '#FA2D48', bg: 'rgba(250,45,72,0.07)', getHref: (artist: string, title: string) => `https://music.apple.com/us/search?term=${encodeURIComponent(`${artist} ${title}`)}` },
+                  { name: 'YouTube Music', color: '#FF0000', bg: 'rgba(255,0,0,0.07)', getHref: (artist: string, title: string) => `https://music.youtube.com/search?q=${encodeURIComponent(`${artist} ${title}`)}` },
                 ].map(svc => (
                   <a 
                     key={svc.name} 
-                    href={`https://www.google.com/search?q=${encodeURIComponent(`${selectedSong.song.artist} ${selectedSong.song.title} ${svc.name}`)}`}
+                    href={svc.getHref(selectedSong.song.artist, selectedSong.song.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 py-2 px-3.5 border border-[var(--border)] rounded-lg text-[13px] font-medium text-[var(--text-2)] transition-all hover:bg-[var(--surface-2)]"
