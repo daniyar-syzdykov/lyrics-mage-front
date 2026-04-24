@@ -69,8 +69,20 @@ export interface ListScorersResponse {
   scorers: Scorer[]
 }
 
+export interface HealthCheck {
+  status: 'healthy' | 'unhealthy'
+  latency_ms: number
+  error: string | null
+}
+
 export interface HealthResponse {
-  status: string
+  status: 'healthy' | 'unhealthy'
+  version: string
+  checks: {
+    postgres: HealthCheck
+    qdrant: HealthCheck
+    redis: HealthCheck
+  }
 }
 
 export interface TagWithCount {

@@ -47,8 +47,9 @@ export default function Admin() {
     try {
       const h = await getHealth()
       setHealthData(h)
-    } catch {
-      setHealthData({ status: 'error' })
+    } catch (err) {
+      console.error('Health check failed', err)
+      setHealthData(null)
     }
   }
 
@@ -268,27 +269,27 @@ export default function Admin() {
         {tab === 'health' && (
           <div className="fade-in">
             <div 
-              className="flex items-center gap-4 p-6 bg-[var(--surface)] border-[1.5px] rounded-2xl mb-4 shadow-[0_1px_4px_oklch(0%_0_0_/_0.04)]"
-              style={{ borderColor: healthData?.status === 'ok' || healthData?.status === 'healthy' ? 'var(--success-text)' : 'var(--error-text)' }}
+              className="flex items-center gap-4 p-6 bg-[var(--surface)] border-[1.5px] rounded-2xl mb-6 shadow-[0_1px_4px_oklch(0%_0_0_/_0.04)]"
+              style={{ borderColor: healthData?.status === 'healthy' ? 'var(--success-text)' : healthData ? 'var(--error-text)' : 'var(--border)' }}
             >
               <div 
                 className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-                style={{ background: healthData?.status === 'ok' || healthData?.status === 'healthy' ? 'var(--success-bg)' : 'var(--error-bg)' }}
+                style={{ background: healthData?.status === 'healthy' ? 'var(--success-bg)' : healthData ? 'var(--error-bg)' : 'var(--surface-2)' }}
               >
-                {healthData?.status === 'ok' || healthData?.status === 'healthy'
+                {healthData?.status === 'healthy'
                   ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="var(--success-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  : <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 8v4M12 16h.01" stroke="var(--error-text)" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12" r="9" stroke="var(--error-text)" strokeWidth="2"/></svg>
+                  : <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 8v4M12 16h.01" stroke={healthData ? "var(--error-text)" : "var(--text-3)"} strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12" r="9" stroke={healthData ? "var(--error-text)" : "var(--text-3)"} strokeWidth="2"/></svg>
                 }
               </div>
               <div>
                 <div 
                   className="text-[16px] font-semibold mb-[3px]"
-                  style={{ color: healthData?.status === 'ok' || healthData?.status === 'healthy' ? 'var(--success-text)' : 'var(--error-text)' }}
+                  style={{ color: healthData?.status === 'healthy' ? 'var(--success-text)' : healthData ? 'var(--error-text)' : 'var(--text)' }}
                 >
-                  {healthData?.status === 'ok' || healthData?.status === 'healthy' ? 'All systems operational' : 'Service degraded'}
+                  {healthData?.status === 'healthy' ? 'All systems operational' : healthData ? 'Service degraded' : 'Checking systems…'}
                 </div>
                 <div className="text-[13px] text-[var(--text-3)]">
-                  GET /health → <span className="font-mono">{`{ "status": "${healthData?.status || 'error'}" }`}</span>
+                  {healthData ? `Version ${healthData.version}` : 'Connecting to health endpoint…'}
                 </div>
               </div>
               <div className="ml-auto">
@@ -300,12 +301,33 @@ export default function Admin() {
                 </button>
               </div>
             </div>
+
+            {healthData && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                {(Object.entries(healthData.checks) as [keyof HealthResponse['checks'], HealthResponse['checks'][keyof HealthResponse['checks']]][]).map(([name, check]) => (
+                  <div key={name} className="p-5 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-xl shadow-[0_1px_4px_oklch(0%_0_0_/_0.04)]">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[11px] font-bold text-[var(--text-3)] uppercase tracking-wider">{name}</span>
+                      <span className={`w-2 h-2 rounded-full ${check.status === 'healthy' ? 'bg-[var(--success-text)]' : 'bg-[var(--error-text)]'}`} />
+                    </div>
+                    <div className="flex items-baseline gap-1.5 mb-1">
+                      <span className="text-[20px] font-semibold tabular-nums">{check.latency_ms}</span>
+                      <span className="text-[12px] text-[var(--text-3)]">ms</span>
+                    </div>
+                    <div className={`text-[12px] ${check.status === 'healthy' ? 'text-[var(--success-text)]' : 'text-[var(--error-text)]'}`}>
+                      {check.status === 'healthy' ? 'Operational' : check.error || 'Error'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
               {[
                 ['Base URL', 'http://localhost:8000'],
-                ['Version', 'v0.1.0'],
-                ['Uptime', 'N/A'],
-                ['Songs indexed', '~4k']
+                ['Version', healthData?.version || 'v0.1.0'],
+                ['Environment', 'Development'],
+                ['System Time', new Date().toLocaleTimeString()]
               ].map(([k,v]) => (
                 <div key={k} className="py-3.5 px-4 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[10px] shadow-[0_1px_4px_oklch(0%_0_0_/_0.04)]">
                   <div className="text-[10px] text-[var(--text-3)] uppercase tracking-[0.09em] mb-1.5 font-semibold">{k}</div>
