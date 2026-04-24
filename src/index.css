@@ -14,8 +14,21 @@
   --accent-hover: oklch(42% 0.27 295);
   --accent-soft: oklch(95.5% 0.055 295);
   --accent-mid: oklch(74% 0.13 295);
+  --accent-focus: oklch(65% 0.18 295);
+  --accent-shadow: oklch(48% 0.24 295 / 14%);
+  --accent-glow: oklch(48% 0.24 295 / 22%);
+  --accent-glow-subtle: oklch(48% 0.24 295 / 6%);
   --gold: oklch(68% 0.155 78);
   --gold-soft: oklch(96.5% 0.065 85);
+  --bg-glass: oklch(98.5% 0.007 285 / 88%);
+  --success-bg: oklch(95% 0.06 145);
+  --success-text: oklch(42% 0.18 145);
+  --warning-bg: oklch(95% 0.06 85);
+  --warning-text: oklch(52% 0.18 60);
+  --error-bg: oklch(95% 0.06 18);
+  --error-text: oklch(42% 0.18 18);
+  --orange-bg: oklch(95% 0.06 48);
+  --orange-text: oklch(52% 0.18 48);
   --radius: 14px;
   --font-ui: 'DM Sans', sans-serif;
   --font-brand: 'Cormorant Garamond', serif;
@@ -34,9 +47,21 @@
   --accent:        oklch(64% 0.22 295);
   --accent-hover:  oklch(70% 0.20 295);
   --accent-soft:   oklch(26% 0.07 295);
-  --accent-mid:    oklch(58% 0.14 295);
+  --accent-focus:  oklch(72% 0.16 295);
+  --accent-shadow: oklch(64% 0.22 295 / 28%);
+  --accent-glow:   oklch(64% 0.22 295 / 35%);
+  --accent-glow-subtle: oklch(64% 0.22 295 / 10%);
   --gold:          oklch(74% 0.14 78);
   --gold-soft:     oklch(23% 0.05 85);
+  --bg-glass:      oklch(16% 0.016 285 / 88%);
+  --success-bg:    oklch(28% 0.08 145);
+  --success-text:  oklch(88% 0.12 145);
+  --warning-bg:    oklch(28% 0.08 85);
+  --warning-text:  oklch(88% 0.12 85);
+  --error-bg:      oklch(28% 0.08 18);
+  --error-text:    oklch(88% 0.12 18);
+  --orange-bg:     oklch(28% 0.08 48);
+  --orange-text:   oklch(88% 0.12 48);
 }
 
 @layer base {
