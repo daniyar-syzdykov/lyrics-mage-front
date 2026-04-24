@@ -54,6 +54,7 @@ Each song has a `hue` value. Use these formulas:
 --accent-soft:   oklch(26% 0.07 295);
 --gold:          oklch(74% 0.14 78);
 --gold-soft:     oklch(23% 0.05 85);
+--bg-glass:      oklch(16% 0.016 285 / 0.88);  /* sticky header backdrop, dark */
 ```
 Set `data-theme="dark"` on `<html>` to activate. Persist in `localStorage` key `lm-theme`.
 
@@ -289,7 +290,82 @@ Set `data-theme="dark"` on `<html>` to activate. Persist in `localStorage` key `
 
 ---
 
-## Theme Toggle
+## API Contract Alignment
+
+### Search — `POST /search`
+Request body (JSON):
+```ts
+{
+  song?: string    // song title to search by
+  lyrics?: string  // raw lyrics text to search by
+  scorer?: string  // "semantic" | "semantic-rerank" | "tfidf" | "hybrid" (default: "hybrid")
+  limit?: number   // 1–100 (default: 10)
+}
+```
+The UI exposes scorer selection via a `ScorerPicker` component shown below every search mode input.
+
+### Song data fields displayed
+All fields come from `GET /songs/:id` (`Song` type):
+| Field | Where shown |
+|---|---|
+| `title`, `artist`, `album`, `year` | Hero, cards |
+| `dominant_emotion` | Detail → About tab (colored pill) |
+| `valence`, `arousal` | Detail → About tab (animated bars, 0–1) |
+| `lexical_diversity`, `rhyme_density`, `repetition_score` | Detail → About tab (bars) |
+| `avg_line_length`, `word_count` | Detail → About tab (stat rows) |
+| `language`, `explicit` | Detail → About tab (metadata grid) |
+| `sources` | Detail → About tab (stat row) |
+| `score` (from `SimilarSong`) | Match ring (0–100 display) |
+| `sponsored` | Gold badge, "Featured track" card, no match ring |
+
+### Scorer options
+| ID | Label | Notes |
+|---|---|---|
+| `semantic` | Semantic | Transformer embeddings |
+| `semantic-rerank` | Semantic+Rerank | Cross-encoder re-ranking pass |
+| `tfidf` | TF-IDF | Fast keyword similarity |
+| `hybrid` | Hybrid | Default; 0.7/0.3 blend |
+
+---
+
+## Admin Screen
+
+Accessible via "Admin" link in Home and Results headers.
+
+### Layout
+- Sticky header: back button + logo + "Admin" badge + "Run ingest" CTA button
+- Tab bar: Jobs · Scorers · Health
+- Content area: `max-width: 960px`
+
+### Jobs tab (`GET /admin/jobs`)
+- List of `JobStatus` objects, newest first
+- Each card: `job_id` (monospace) + status badge + timestamps grid + errors
+- **Status badge colors:**
+  - `complete` → green (`oklch(42% 0.18 145)`)
+  - `in_progress` → amber (`oklch(52% 0.18 60)`)
+  - `queued` → neutral (`var(--text-3)`)
+  - `deferred` → orange (`oklch(52% 0.18 48)`)
+  - `cancelled` → red (`oklch(52% 0.18 18)`)
+- **Progress bar** shown for `in_progress` jobs (animated glow pulse)
+- **Cancel button** (`POST /admin/jobs/:job_id/cancel`) shown on `queued` and `in_progress` jobs only
+- **"Run ingest"** button (`POST /admin/ingest`) in header; shows loading state, adds new queued job to list, shows toast confirmation
+
+### Scorers tab (`GET /admin/scorers`)
+- Card per scorer: name (monospace bold) + "Default" badge for hybrid + description + model + dimensions
+
+### Health tab (`GET /health`)
+- Status card: green check (ok) or amber warning (error)
+- Shows `{ "status": "ok" }` response inline
+- Metadata grid: Base URL, Version, Uptime, Songs indexed
+
+### Toast notifications
+- Fixed bottom-center, `background: var(--text)`, `color: var(--bg)`
+- `border-radius: 10px`, `padding: 10px 20px`, `font-size: 13px`
+- Auto-dismisses after 3 seconds
+- `fadeUp` animation on appear
+
+---
+
 
 - Fixed position: `top: 14px; right: 20px; z-index: 200` — renders at App level, visible on all screens
 - 36×36px circle, `border-radius: 50%`, `border: 1.5px solid var(--border)`, `background: var(--surface)`
@@ -322,7 +398,7 @@ Set `data-theme="dark"` on `<html>` to activate. Persist in `localStorage` key `
 
 | Variable | Type | Description |
 |---|---|---|
-| `screen` | `'home' \| 'results' \| 'detail' \| 'empty'` | Current active screen |
+| `screen` | `'home' \| 'results' \| 'detail' \| 'empty' \| 'admin'` | Current active screen |
 | `darkMode` | `boolean` | Light/dark theme; synced to `data-theme` on `<html>` |
 | `searchState` | `{ query, mode, selectedMoods }` | Last search parameters |
 | `selectedSong` | Song object or null | Song open in detail view |
@@ -331,6 +407,7 @@ Set `data-theme="dark"` on `<html>` to activate. Persist in `localStorage` key `
 | `activeGenres` | string[] | Active genre filter chips |
 | `activeMoods` | string[] | Active mood filters |
 | `tab` (detail) | `'lyrics' \| 'about' \| 'similar'` | Active detail tab |
+| `scorer` | string | Active scorer: `semantic` / `semantic-rerank` / `tfidf` / `hybrid` |
 | `seedSong` | string | Autocomplete input value |
 | `selectedMoods` | string[] | Home mood picker selection |
 | `dismissed` (sponsored) | boolean | Whether sponsored card was dismissed |

@@ -110,6 +110,8 @@
     [data-theme="dark"] body { background: var(--bg); }
     [data-theme="dark"] .song-row:hover { box-shadow: 0 4px 18px oklch(0% 0 0 / 0.3) !important; }
     [data-theme="dark"] .song-card:hover { box-shadow: 0 8px 28px oklch(0% 0 0 / 0.35) !important; }
+    :root { --bg-glass: oklch(98.5% 0.007 285 / 0.88); }
+    [data-theme="dark"] { --bg-glass: oklch(16% 0.016 285 / 0.88); }
 
     /* Theme toggle button */
     .theme-toggle {
@@ -152,6 +154,11 @@ const SONGS = [
     id: 1, title: "Glass Hours", artist: "Maren Ellis", album: "Seventeen Skies", year: 2022,
     genre: "Indie Folk", moods: ["melancholic","nostalgic"], match: 97, duration: "4:12", hue: 295,
     matchLine: "We kept calling it hope / when it was only the habit of waiting",
+    // API fields
+    language: "en", explicit: false, word_count: 312, repetition_score: 0.18,
+    lexical_diversity: 0.74, avg_line_length: 28.4, rhyme_density: 0.61,
+    dominant_emotion: "sadness", valence: 0.22, arousal: 0.31,
+    sources: ["csv"], score: 0.97,
     lyrics: [
       { section: "Verse 1", lines: [
         "The light through the kitchen at seven",
@@ -184,13 +191,20 @@ const SONGS = [
       { section: "Outro", lines: ["Glass hours", "Still"], highlight: [] },
     ],
   },
-  { id: 2, title: "Orbit", artist: "Theo Vance", album: "Peripheral", year: 2021, genre: "Art Pop", moods: ["dreamy","bittersweet"], match: 91, duration: "3:58", hue: 310, matchLine: "You were the gravity I named before I knew what gravity was" },
-  { id: 3, title: "Rust Season", artist: "The Hollows", album: "Outer Roads", year: 2020, genre: "Alt-Country", moods: ["melancholic","peaceful"], match: 88, duration: "5:01", hue: 48, matchLine: "Every town I left still has a version of me standing at the door" },
-  { id: 4, title: "Saltwater Memory", artist: "Lucia Fern", album: "Coastal", year: 2023, genre: "Dream Pop", moods: ["nostalgic","dreamy"], match: 85, duration: "3:34", hue: 195, matchLine: "The summer was a sentence I never finished saying" },
-  { id: 5, title: "Second Language", artist: "Caspian Row", album: "Interior", year: 2022, genre: "Indie", moods: ["anxious","hopeful"], match: 82, duration: "4:22", hue: 145, matchLine: "I learned to say I'm fine in seventeen different silences" },
-  { id: 6, title: "The Long Way Round", artist: "James Orr", album: "Cartography", year: 2019, genre: "Folk", moods: ["nostalgic","peaceful"], match: 79, duration: "6:14", hue: 38, matchLine: "We drove until the radio stopped knowing any songs" },
-  { id: 7, title: "Ghost Season", artist: "Nova & the Tide", album: "Permafrost", year: 2021, genre: "Indie Rock", moods: ["melancholic","raw"], match: 76, duration: "3:47", hue: 262, matchLine: "You haunt the rooms you used to fill with your laughter" },
-  { id: 8, title: "Daybreak Atlas", artist: "Elara Moon", album: "Waypoints", year: 2023, genre: "Electrofolk", moods: ["hopeful","dreamy"], match: 73, duration: "4:03", hue: 85, matchLine: "Something is beginning on the edges of this dark" },
+  { id: 2, title: "Orbit", artist: "Theo Vance", album: "Peripheral", year: 2021, genre: "Art Pop", moods: ["dreamy","bittersweet"], match: 91, duration: "3:58", hue: 310, matchLine: "You were the gravity I named before I knew what gravity was",
+    language: "en", explicit: false, word_count: 278, repetition_score: 0.24, lexical_diversity: 0.68, avg_line_length: 31.2, rhyme_density: 0.45, dominant_emotion: "love", valence: 0.55, arousal: 0.42, sources: ["csv"], score: 0.91 },
+  { id: 3, title: "Rust Season", artist: "The Hollows", album: "Outer Roads", year: 2020, genre: "Alt-Country", moods: ["melancholic","peaceful"], match: 88, duration: "5:01", hue: 48, matchLine: "Every town I left still has a version of me standing at the door",
+    language: "en", explicit: false, word_count: 401, repetition_score: 0.12, lexical_diversity: 0.81, avg_line_length: 35.8, rhyme_density: 0.38, dominant_emotion: "sadness", valence: 0.28, arousal: 0.25, sources: ["csv"], score: 0.88 },
+  { id: 4, title: "Saltwater Memory", artist: "Lucia Fern", album: "Coastal", year: 2023, genre: "Dream Pop", moods: ["nostalgic","dreamy"], match: 85, duration: "3:34", hue: 195, matchLine: "The summer was a sentence I never finished saying",
+    language: "en", explicit: false, word_count: 245, repetition_score: 0.31, lexical_diversity: 0.62, avg_line_length: 24.1, rhyme_density: 0.52, dominant_emotion: "nostalgia", valence: 0.44, arousal: 0.35, sources: ["csv"], score: 0.85 },
+  { id: 5, title: "Second Language", artist: "Caspian Row", album: "Interior", year: 2022, genre: "Indie", moods: ["anxious","hopeful"], match: 82, duration: "4:22", hue: 145, matchLine: "I learned to say I'm fine in seventeen different silences",
+    language: "en", explicit: false, word_count: 334, repetition_score: 0.15, lexical_diversity: 0.79, avg_line_length: 29.7, rhyme_density: 0.43, dominant_emotion: "fear", valence: 0.38, arousal: 0.58, sources: ["csv"], score: 0.82 },
+  { id: 6, title: "The Long Way Round", artist: "James Orr", album: "Cartography", year: 2019, genre: "Folk", moods: ["nostalgic","peaceful"], match: 79, duration: "6:14", hue: 38, matchLine: "We drove until the radio stopped knowing any songs",
+    language: "en", explicit: false, word_count: 488, repetition_score: 0.09, lexical_diversity: 0.86, avg_line_length: 38.2, rhyme_density: 0.29, dominant_emotion: "joy", valence: 0.62, arousal: 0.28, sources: ["csv"], score: 0.79 },
+  { id: 7, title: "Ghost Season", artist: "Nova & the Tide", album: "Permafrost", year: 2021, genre: "Indie Rock", moods: ["melancholic","raw"], match: 76, duration: "3:47", hue: 262, matchLine: "You haunt the rooms you used to fill with your laughter",
+    language: "en", explicit: false, word_count: 291, repetition_score: 0.22, lexical_diversity: 0.71, avg_line_length: 26.9, rhyme_density: 0.48, dominant_emotion: "grief", valence: 0.19, arousal: 0.44, sources: ["csv"], score: 0.76 },
+  { id: 8, title: "Daybreak Atlas", artist: "Elara Moon", album: "Waypoints", year: 2023, genre: "Electrofolk", moods: ["hopeful","dreamy"], match: 73, duration: "4:03", hue: 85, matchLine: "Something is beginning on the edges of this dark",
+    language: "en", explicit: false, word_count: 267, repetition_score: 0.28, lexical_diversity: 0.65, avg_line_length: 22.8, rhyme_density: 0.55, dominant_emotion: "anticipation", valence: 0.71, arousal: 0.48, sources: ["csv"], score: 0.73 },
 ];
 
 const PLACEHOLDERS = [
@@ -397,7 +411,63 @@ const BackBtn = ({ onClick, label = 'Back' }) => (
   </button>
 );
 
-// ─── SCREENS ─────────────────────────────────────────────────────────────────
+const SCORERS = [
+  { id: 'semantic',        label: 'Semantic',        desc: 'Meaning & context'         },
+  { id: 'semantic-rerank', label: 'Semantic+Rerank', desc: 'Semantic with re-ranking'   },
+  { id: 'tfidf',           label: 'TF-IDF',          desc: 'Keyword similarity'         },
+  { id: 'hybrid',          label: 'Hybrid',          desc: 'Best of both (default)'    },
+];
+
+const EmotionPill = ({ emotion }) => {
+  const EMOTION_HUES = { sadness:250, love:350, joy:85, fear:295, nostalgia:48, grief:230, anticipation:145, anger:18, disgust:120, surprise:195 };
+  const hue = EMOTION_HUES[emotion] ?? 285;
+  return (
+    <span style={{ display:'flex', alignItems:'center', gap:5, padding:'7px 13px', borderRadius:100, background: moodSoft(hue), fontSize:13, color: moodColor(hue), fontWeight:500, textTransform:'capitalize' }}>
+      <div style={{ width:6, height:6, borderRadius:'50%', background: moodColor(hue) }}/>{emotion}
+    </span>
+  );
+};
+
+const StatBar = ({ label, value, low, high }) => (
+  <div style={{ marginBottom: 14 }}>
+    <div style={{ display:'flex', justifyContent:'space-between', marginBottom:5 }}>
+      <span style={{ fontSize:12, color:'var(--text-3)', fontWeight:500 }}>{label}</span>
+      <span style={{ fontSize:12, color:'var(--text-2)', fontWeight:600 }}>{Math.round(value*100)}%</span>
+    </div>
+    <div style={{ height:5, borderRadius:100, background:'var(--surface-2)', overflow:'hidden' }}>
+      <div style={{ height:'100%', width:`${value*100}%`, borderRadius:100, background:`linear-gradient(90deg, var(--accent), oklch(64% 0.18 ${285+value*20}))`, transition:'width 0.6s cubic-bezier(0.22,1,0.36,1)' }}/>
+    </div>
+    {(low||high) && <div style={{ display:'flex', justifyContent:'space-between', marginTop:3 }}><span style={{ fontSize:10, color:'var(--text-3)' }}>{low}</span><span style={{ fontSize:10, color:'var(--text-3)' }}>{high}</span></div>}
+  </div>
+);
+
+const ScorerPicker = ({ scorer, setScorer }) => (
+  <div style={{ display:'flex', gap:4, marginTop:12 }}>
+    <span style={{ fontSize:12, color:'var(--text-3)', alignSelf:'center', marginRight:4, flexShrink:0 }}>Scorer:</span>
+    {SCORERS.map(s => (
+      <button key={s.id} title={s.desc} onClick={() => setScorer(s.id)} className="chip-btn" style={{ padding:'5px 12px', border:`1.5px solid ${scorer===s.id ? 'var(--accent)' : 'var(--border)'}`, borderRadius:100, background: scorer===s.id ? 'var(--accent-soft)' : 'var(--surface)', color: scorer===s.id ? 'var(--accent)' : 'var(--text-2)', fontSize:12, fontWeight: scorer===s.id ? 600 : 400, cursor:'pointer' }}>
+        {s.label}
+      </button>
+    ))}
+  </div>
+);
+
+// ─── ADMIN DATA ───────────────────────────────────────────────────────────────
+
+const MOCK_JOBS = [
+  { job_id:'job_a1b2c3', status:'complete',     triggered_at:'2026-04-23T10:14:00Z', started_at:'2026-04-23T10:14:03Z', completed_at:'2026-04-23T10:18:42Z', songs_processed:1847, errors:[] },
+  { job_id:'job_d4e5f6', status:'in_progress',  triggered_at:'2026-04-23T11:30:00Z', started_at:'2026-04-23T11:30:04Z', completed_at:null,                  songs_processed:612,  errors:[] },
+  { job_id:'job_g7h8i9', status:'queued',       triggered_at:'2026-04-23T11:32:00Z', started_at:null,                   completed_at:null,                  songs_processed:null, errors:[] },
+  { job_id:'job_j1k2l3', status:'deferred',     triggered_at:'2026-04-22T08:00:00Z', started_at:null,                   completed_at:null,                  songs_processed:null, errors:['Worker unavailable — retrying at 12:00'] },
+  { job_id:'job_m4n5o6', status:'complete',     triggered_at:'2026-04-22T06:00:00Z', started_at:'2026-04-22T06:00:05Z', completed_at:'2026-04-22T06:08:21Z', songs_processed:2103, errors:[] },
+];
+
+const MOCK_SCORERS = [
+  { name:'semantic',        description:'Embeds lyrics using a transformer model and finds nearest neighbours in vector space.', model:'all-MiniLM-L6-v2', dimensions:384 },
+  { name:'semantic-rerank', description:'Semantic search followed by a cross-encoder re-ranking pass. Higher accuracy at the cost of latency.', model:'cross-encoder/ms-marco-MiniLM-L-6-v2', dimensions:384 },
+  { name:'tfidf',           description:'Classic TF-IDF vectorisation with cosine similarity. Fast, interpretable, no GPU required.', model:'sklearn TfidfVectorizer', dimensions:15000 },
+  { name:'hybrid',          description:'Linearly interpolates semantic and TF-IDF scores (0.7 / 0.3 weight). Best overall accuracy.', model:'semantic + tfidf', dimensions:null },
+];
 
 // All songs pool (real + sponsored) for autocomplete
 const ALL_SONGS_POOL = [
@@ -538,12 +608,13 @@ function SongAutocomplete({ seedSong, setSeedSong, onSearch }) {
   );
 }
 
-function HomeScreen({ onSearch }) {
+function HomeScreen({ onSearch, onAdmin }) {
   const [mode, setMode] = useState('describe');
   const [query, setQuery] = useState('');
   const [selectedMoods, setSelectedMoods] = useState([]);
   const [lyricText, setLyricText] = useState('');
   const [seedSong, setSeedSong] = useState('');
+  const [scorer, setScorer] = useState('semantic');
   const [focused, setFocused] = useState(false);
   const [phIdx, setPhIdx] = useState(0);
   const [phVisible, setPhVisible] = useState(true);
@@ -563,7 +634,7 @@ function HomeScreen({ onSearch }) {
   const doSearch = () => {
     const q = mode === 'describe' ? query : mode === 'mood' ? selectedMoods.map(id => MOODS.find(m => m.id === id)?.label).join(', ') : mode === 'lyric' ? lyricText : seedSong;
     if (!q.trim() && selectedMoods.length === 0) return;
-    onSearch({ query: q, mode, selectedMoods });
+    onSearch({ query: q, mode, selectedMoods, scorer });
   };
 
   const TABS = [
@@ -585,6 +656,10 @@ function HomeScreen({ onSearch }) {
           <p style={{ marginTop: 14, color: 'var(--text-3)', fontSize: 15, fontWeight: 300, letterSpacing: '0.015em', fontFamily: 'var(--font-brand)', fontStyle: 'italic', position: 'relative', zIndex: 1 }}>
             Find any song — by feeling, memory, or meaning.
           </p>
+          <button onClick={onAdmin} style={{ marginTop: 18, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 13px', border: '1px solid var(--border)', borderRadius: 100, background: 'var(--surface)', color: 'var(--text-3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/><rect x="7" y="1" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/><rect x="1" y="7" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/><rect x="7" y="7" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/></svg>
+            Admin
+          </button>
         </div>
 
         {/* Card */}
@@ -602,8 +677,8 @@ function HomeScreen({ onSearch }) {
             ))}
           </div>
 
-          {/* DESCRIBE */}
           {mode === 'describe' && (
+            <>
             <div style={{ position: 'relative' }}>
               <div style={{ position: 'absolute', inset: -3, borderRadius: 17, background: `radial-gradient(ellipse at 50% 100%, oklch(48% 0.24 295 / ${focused ? 0.22 : 0}), transparent 70%)`, transition: 'opacity 0.5s', pointerEvents: 'none', animation: focused ? 'glow-pulse 2.5s ease-in-out infinite' : 'none', filter: 'blur(6px)', zIndex: 0 }} />
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', background: 'var(--surface)', border: `1.5px solid ${focused ? 'oklch(65% 0.18 295)' : 'var(--border)'}`, borderRadius: 14, overflow: 'hidden', transition: 'border-color 0.35s', boxShadow: focused ? '0 4px 28px oklch(48% 0.24 295 / 0.14)' : '0 2px 10px oklch(0% 0 0 / 0.06)' }}>
@@ -629,6 +704,8 @@ function HomeScreen({ onSearch }) {
                 </button>
               </div>
             </div>
+            <ScorerPicker scorer={scorer} setScorer={setScorer} />
+            </>
           )}
 
           {/* MOOD */}
@@ -643,6 +720,7 @@ function HomeScreen({ onSearch }) {
                   Find {selectedMoods.length} mood{selectedMoods.length > 1 ? 's' : ''} →
                 </button>
               )}
+              <ScorerPicker scorer={scorer} setScorer={setScorer} />
             </div>
           )}
 
@@ -656,12 +734,13 @@ function HomeScreen({ onSearch }) {
                 onFocus={e => e.currentTarget.parentElement.style.borderColor = 'oklch(65% 0.18 295)'}
                 onBlur={e => e.currentTarget.parentElement.style.borderColor = 'var(--border)'}
               />
-              <div style={{ padding: '0 12px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ padding: '0 12px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 12, color: 'var(--text-3)' }}>⌘ + Enter to search</span>
                 <button onClick={doSearch} disabled={!lyricText.trim()} style={{ padding: '9px 20px', background: lyricText.trim() ? 'var(--accent)' : 'var(--surface-2)', color: lyricText.trim() ? '#fff' : 'var(--text-3)', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 500, cursor: lyricText.trim() ? 'pointer' : 'default', transition: 'background 0.2s' }}>
                   Find this song
                 </button>
               </div>
+              <div style={{ padding: '0 12px 14px' }}><ScorerPicker scorer={scorer} setScorer={setScorer} /></div>
             </div>
           )}
 
@@ -691,7 +770,7 @@ function HomeScreen({ onSearch }) {
 
 // ─── RESULTS ─────────────────────────────────────────────────────────────────
 
-function ResultsScreen({ searchState, onSelectSong, onBack }) {
+function ResultsScreen({ searchState, onSelectSong, onBack, onAdmin }) {
   const [view, setView] = useState('list');
   const [filterOpen, setFilterOpen] = useState(false);
   const [activeGenres, setActiveGenres] = useState([]);
@@ -706,7 +785,7 @@ function ResultsScreen({ searchState, onSelectSong, onBack }) {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       {/* Sticky header */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'oklch(98.5% 0.007 285 / 0.88)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'var(--bg-glass)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
         <div style={{ maxWidth: 920, margin: '0 auto', padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 14 }}>
           <BackBtn onClick={onBack} />
           <Logo small onClick={onBack} />
@@ -721,6 +800,10 @@ function ResultsScreen({ searchState, onSelectSong, onBack }) {
               onBlur={e => e.target.style.borderColor = 'var(--border)'}
             />
           </div>
+          <button onClick={onAdmin} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', border: '1px solid var(--border)', borderRadius: 9, background: 'var(--surface)', color: 'var(--text-3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.07em', flexShrink: 0 }}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/><rect x="7" y="1" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/><rect x="1" y="7" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/><rect x="7" y="7" width="4" height="4" rx="0.7" stroke="currentColor" strokeWidth="1.3"/></svg>
+            Admin
+          </button>
         </div>
       </div>
 
@@ -752,8 +835,13 @@ function ResultsScreen({ searchState, onSelectSong, onBack }) {
           </div>
         </div>
 
-        <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 16 }}>
+        <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontWeight: 500, color: 'var(--text-2)' }}>{songs.length} songs</span> matched &ldquo;{query}&rdquo;
+          {searchState?.scorer && (
+            <span style={{ padding: '2px 9px', borderRadius: 100, background: 'var(--accent-soft)', color: 'var(--accent)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+              {searchState.scorer}
+            </span>
+          )}
         </p>
 
         {/* LIST view */}
@@ -888,7 +976,7 @@ function DetailScreen({ song, onBack }) {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       {/* Header */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'oklch(98.5% 0.007 285 / 0.88)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
+      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'var(--bg-glass)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
         <div style={{ maxWidth: 740, margin: '0 auto', padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <BackBtn onClick={onBack} label="Results" />
           <Logo small onClick={onBack} />
@@ -972,19 +1060,58 @@ function DetailScreen({ song, onBack }) {
         {/* ABOUT */}
         {tab === 'about' && (
           <div className="fade-in">
-            <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.75, marginBottom: 18 }}>
-              <em style={{ fontStyle: 'italic' }}>{song.title}</em> is a track from {song.artist}'s album <em>{song.album}</em>, released in {song.year}. The song explores themes of quiet resignation and the way ordinary rituals can hold profound emotional weight that goes unspoken.
-            </p>
-            <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.75, marginBottom: 26 }}>
-              Sparse instrumentation — acoustic guitar, brushed percussion, layered vocal harmonics — mirrors the lyrical restraint, creating space for the listener to inhabit the song's emotional core without being told how to feel.
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              {[['Duration', song.duration], ['Genre', song.genre], ['Released', song.year], ['Album', song.album]].map(([k, v]) => (
-                <div key={k} style={{ padding: '14px 16px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
-                  <div style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>{k}</div>
-                  <div style={{ fontSize: 15, fontWeight: 500 }}>{v}</div>
+            {/* Metadata grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 24 }}>
+              {[
+                ['Duration',  song.duration],
+                ['Genre',     song.genre],
+                ['Released',  song.year],
+                ['Language',  song.language ? song.language.toUpperCase() : '—'],
+                ['Words',     song.word_count ?? '—'],
+                ['Explicit',  song.explicit == null ? '—' : song.explicit ? 'Yes' : 'No'],
+              ].map(([k, v]) => (
+                <div key={k} style={{ padding: '12px 14px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 4 }}>{k}</div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{v}</div>
                 </div>
               ))}
+            </div>
+
+            {/* Emotion */}
+            {song.dominant_emotion && (
+              <div style={{ marginBottom: 22 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 10 }}>Dominant emotion</p>
+                <EmotionPill emotion={song.dominant_emotion} />
+              </div>
+            )}
+
+            {/* Valence / Arousal bars */}
+            {(song.valence != null || song.arousal != null) && (
+              <div style={{ background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: '16px 18px', marginBottom: 22 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 14 }}>Emotional profile</p>
+                {song.valence != null && <StatBar label="Valence" value={song.valence} low="Negative" high="Positive" />}
+                {song.arousal != null && <StatBar label="Arousal" value={song.arousal} low="Calm" high="Excited" />}
+              </div>
+            )}
+
+            {/* Lyric analytics */}
+            <div style={{ background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: '16px 18px' }}>
+              <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 14 }}>Lyric analytics</p>
+              {song.lexical_diversity != null && <StatBar label="Lexical diversity" value={song.lexical_diversity} low="Repetitive" high="Varied" />}
+              {song.rhyme_density != null && <StatBar label="Rhyme density" value={song.rhyme_density} low="Free verse" high="Dense rhyme" />}
+              {song.repetition_score != null && <StatBar label="Repetition" value={song.repetition_score} low="None" high="High" />}
+              {song.avg_line_length != null && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 12, marginTop: 4 }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Avg. line length</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)' }}>{song.avg_line_length} chars</span>
+                </div>
+              )}
+              {song.sources && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: 12, marginTop: 8 }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Source</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)' }}>{song.sources.join(', ')}</span>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1039,6 +1166,198 @@ function EmptyScreen({ query, onBack }) {
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+// ─── ADMIN SCREEN ─────────────────────────────────────────────────────────────
+
+const JOB_STATUS_COLORS = {
+  complete:    { bg: 'oklch(95% 0.06 145)', color: 'oklch(42% 0.18 145)', label: 'Complete'    },
+  in_progress: { bg: 'oklch(95% 0.06 85)',  color: 'oklch(52% 0.18 60)',  label: 'In progress' },
+  queued:      { bg: 'var(--surface-2)',     color: 'var(--text-3)',       label: 'Queued'      },
+  deferred:    { bg: 'oklch(95% 0.06 48)',   color: 'oklch(52% 0.18 48)', label: 'Deferred'    },
+  cancelled:   { bg: 'oklch(95% 0.06 18)',   color: 'oklch(52% 0.18 18)', label: 'Cancelled'   },
+  not_found:   { bg: 'oklch(95% 0.06 18)',   color: 'oklch(52% 0.18 18)', label: 'Not found'   },
+};
+
+function fmt(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+
+function AdminScreen({ onBack }) {
+  const [tab, setTab] = useState('jobs');
+  const [jobs, setJobs] = useState(MOCK_JOBS);
+  const [health, setHealth] = useState('ok');
+  const [ingesting, setIngesting] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3000);
+  };
+
+  const cancelJob = (job_id) => {
+    setJobs(j => j.map(job => job.job_id === job_id ? { ...job, status: 'cancelled' } : job));
+    showToast('Job cancelled — ' + job_id);
+  };
+
+  const triggerIngest = () => {
+    setIngesting(true);
+    setTimeout(() => {
+      const newJob = {
+        job_id: 'job_' + Math.random().toString(36).slice(2,8),
+        status: 'queued',
+        triggered_at: new Date().toISOString(),
+        started_at: null, completed_at: null,
+        songs_processed: null, errors: [],
+      };
+      setJobs(j => [newJob, ...j]);
+      setIngesting(false);
+      showToast('Ingestion job queued — job_' + newJob.job_id.split('_')[1]);
+    }, 900);
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      {/* Header */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'var(--bg-glass)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div style={{ maxWidth: 960, margin: '0 auto', padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <BackBtn onClick={onBack} />
+          <Logo small onClick={onBack} />
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '3px 10px', borderRadius: 100, textTransform: 'uppercase', letterSpacing: '0.07em' }}>Admin</span>
+          <div style={{ flex: 1 }} />
+          <button onClick={triggerIngest} disabled={ingesting} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 18px', background: ingesting ? 'var(--surface-2)' : 'var(--accent)', color: ingesting ? 'var(--text-3)' : '#fff', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 500, cursor: ingesting ? 'default' : 'pointer', transition: 'background 0.2s' }}>
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v6M4 4l3-3 3 3M2 10h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            {ingesting ? 'Queuing…' : 'Run ingest'}
+          </button>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 24px 64px' }}>
+        {/* Tab bar */}
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: 28 }}>
+          {[['jobs','Jobs'], ['scorers','Scorers'], ['health','Health']].map(([id, label]) => (
+            <button key={id} className={`tab-btn ${tab===id?'active':''}`} onClick={() => setTab(id)}
+              style={{ padding: '10px 22px', border: 'none', background: 'none', fontSize: 14, fontWeight: tab===id ? 600 : 400, color: tab===id ? 'var(--accent)' : 'var(--text-3)', cursor: 'pointer', marginBottom: -1 }}>
+              {label}
+              {id === 'jobs' && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 600, background: 'var(--surface-2)', color: 'var(--text-3)', borderRadius: 100, padding: '1px 7px' }}>{jobs.length}</span>}
+            </button>
+          ))}
+        </div>
+
+        {/* JOBS */}
+        {tab === 'jobs' && (
+          <div className="stagger-list" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {jobs.map(job => {
+              const sc = JOB_STATUS_COLORS[job.status] || JOB_STATUS_COLORS.queued;
+              return (
+                <div key={job.job_id} style={{ background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 14, padding: '16px 20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                        <span style={{ fontFamily: 'monospace', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{job.job_id}</span>
+                        <span style={{ padding: '2px 9px', borderRadius: 100, fontSize: 11, fontWeight: 600, background: sc.bg, color: sc.color }}>{sc.label}</span>
+                        {(job.status === 'queued' || job.status === 'in_progress') && (
+                          <button onClick={() => cancelJob(job.job_id)} style={{ marginLeft: 'auto', padding: '3px 10px', border: '1px solid oklch(80% 0.12 18)', borderRadius: 6, background: 'oklch(95% 0.06 18)', color: 'oklch(42% 0.18 18)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>Cancel</button>
+                        )}
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '4px 20px' }}>
+                        {[
+                          ['Triggered', fmt(job.triggered_at)],
+                          ['Started',   fmt(job.started_at)],
+                          ['Completed', fmt(job.completed_at)],
+                          ['Processed', job.songs_processed != null ? `${job.songs_processed.toLocaleString()} songs` : '—'],
+                        ].map(([k,v]) => (
+                          <div key={k} style={{ display: 'flex', gap: 6, fontSize: 12 }}>
+                            <span style={{ color: 'var(--text-3)', minWidth: 70 }}>{k}</span>
+                            <span style={{ color: 'var(--text-2)', fontWeight: 500 }}>{v}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    {job.status === 'in_progress' && job.songs_processed != null && (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
+                        <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Progress</span>
+                        <div style={{ width: 120, height: 5, borderRadius: 100, background: 'var(--surface-2)', overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${(job.songs_processed / 2000) * 100}%`, background: 'var(--accent)', borderRadius: 100, animation: 'glow-pulse 1.5s ease-in-out infinite' }}/>
+                        </div>
+                        <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 600 }}>{job.songs_processed.toLocaleString()} / ~2k</span>
+                      </div>
+                    )}
+                  </div>
+                  {job.errors?.length > 0 && (
+                    <div style={{ marginTop: 10, padding: '8px 12px', background: 'oklch(95% 0.06 18)', border: '1px solid oklch(80% 0.12 18)', borderRadius: 8, fontSize: 12, color: 'oklch(42% 0.18 18)' }}>
+                      {job.errors.map((e,i) => <div key={i}>⚠ {e}</div>)}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* SCORERS */}
+        {tab === 'scorers' && (
+          <div className="stagger-list" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {MOCK_SCORERS.map(s => (
+              <div key={s.name} style={{ background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 14, padding: '20px 22px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                  <span style={{ fontFamily: 'monospace', fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{s.name}</span>
+                  {s.name === 'hybrid' && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '2px 9px', borderRadius: 100 }}>Default</span>}
+                </div>
+                <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.6, marginBottom: 14 }}>{s.description}</p>
+                <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+                  <div><span style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Model</span><div style={{ fontSize: 13, fontFamily: 'monospace', color: 'var(--text-2)', marginTop: 2 }}>{s.model}</div></div>
+                  {s.dimensions && <div><span style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Dimensions</span><div style={{ fontSize: 13, fontFamily: 'monospace', color: 'var(--text-2)', marginTop: 2 }}>{s.dimensions.toLocaleString()}</div></div>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* HEALTH */}
+        {tab === 'health' && (
+          <div className="fade-in">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '24px', background: 'var(--surface)', border: `1.5px solid ${health === 'ok' ? 'oklch(80% 0.18 145)' : 'oklch(70% 0.18 18)'}`, borderRadius: 16, marginBottom: 16 }}>
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: health === 'ok' ? 'oklch(95% 0.08 145)' : 'oklch(95% 0.08 18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {health === 'ok'
+                  ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="oklch(42% 0.18 145)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  : <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 8v4M12 16h.01" stroke="oklch(42% 0.18 18)" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12" r="9" stroke="oklch(42% 0.18 18)" strokeWidth="2"/></svg>
+                }
+              </div>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: health === 'ok' ? 'oklch(42% 0.18 145)' : 'oklch(42% 0.18 18)', marginBottom: 3 }}>
+                  {health === 'ok' ? 'All systems operational' : 'Service degraded'}
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--text-3)' }}>GET /health → <span style={{ fontFamily: 'monospace' }}>{`{ "status": "${health}" }`}</span></div>
+              </div>
+              <div style={{ marginLeft: 'auto' }}>
+                <button onClick={() => setHealth(h => h === 'ok' ? 'error' : 'ok')} style={{ padding: '7px 14px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 12, cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>
+                  Toggle state
+                </button>
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
+              {[['Base URL', 'http://localhost:8000'], ['Version', 'v0.1.0'], ['Uptime', '3d 14h 22m'], ['Songs indexed', '4,062']].map(([k,v]) => (
+                <div key={k} style={{ padding: '14px 16px', background: 'var(--surface)', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
+                  <div style={{ fontSize: 10, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 5 }}>{k}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, fontFamily: k === 'Base URL' || k === 'Version' ? 'monospace' : 'var(--font-ui)', color: 'var(--text)' }}>{v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Toast */}
+      {toastMsg && (
+        <div style={{ position: 'fixed', bottom: 28, left: '50%', transform: 'translateX(-50%)', background: 'var(--text)', color: 'var(--bg)', padding: '10px 20px', borderRadius: 10, fontSize: 13, fontWeight: 500, zIndex: 9000, boxShadow: '0 8px 24px oklch(0%0 0/0.2)', animation: 'fadeUp 0.3s ease' }}>
+          {toastMsg}
+        </div>
+      )}
     </div>
   );
 }
@@ -1102,10 +1421,11 @@ function App() {
       fontSize: tweaks.fontScale * 16,
       lineHeight: densityPad,
     }}>
-      {screen === 'home'    && <HomeScreen    onSearch={handleSearch} />}
-      {screen === 'results' && <ResultsScreen searchState={searchState} onSelectSong={s => { setSelectedSong(s); setScreen('detail'); }} onBack={() => setScreen('home')} />}
+      {screen === 'home'    && <HomeScreen    onSearch={handleSearch} onAdmin={() => setScreen('admin')} />}
+      {screen === 'results' && <ResultsScreen searchState={searchState} onSelectSong={s => { setSelectedSong(s); setScreen('detail'); }} onBack={() => setScreen('home')} onAdmin={() => setScreen('admin')} />}
       {screen === 'detail'  && <DetailScreen  song={selectedSong} onBack={() => setScreen('results')} />}
       {screen === 'empty'   && <EmptyScreen   query={searchState?.query} onBack={() => setScreen('home')} />}
+      {screen === 'admin'   && <AdminScreen   onBack={() => setScreen('home')} />}
 
       {/* Theme toggle */}
       <button className="theme-toggle" onClick={() => setDarkMode(d => !d)} title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
@@ -1113,7 +1433,7 @@ function App() {
           ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="1.8"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
           : <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
         }
-      </button>}
+      </button>
 
       {/* Tweaks panel */}
       {tweaksOpen && (
