@@ -1,0 +1,12 @@
+description = "Analyze Python code using Ruff and provide a plan to fix violations."
+prompt = """
+I have executed the Ruff linter on the project. Here is the raw output:
+
+!{ruff check .}
+
+Please perform the following:
+1. **Summary**: Group the errors by type (e.g., imports, style, potential bugs).
+2. **Analysis**: Explain why the more complex violations (like architectural or logic issues) occurred.
+3. **Action Plan**: Provide the specific code changes needed to fix these errors.
+4. **Auto-fix**: If these can be fixed automatically, remind me to run `ruff check --fix .`.
+"""

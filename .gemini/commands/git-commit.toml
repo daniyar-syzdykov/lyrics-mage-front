@@ -1,0 +1,23 @@
+description = "Analyze all workspace changes, group them logically, and generate staging/commit commands."
+prompt = """
+I want to organize my current work into logical commits. Please analyze the following state:
+
+**1. Summary of changed/untracked files:**
+!{git status --short}
+
+**2. Diff of unstaged changes:**
+!{git diff}
+
+**3. List of untracked files (not yet in git):**
+!{git ls-files --others --exclude-standard}
+
+**Your Task:**
+1. **Logical Grouping**: Identify if these changes represent one cohesive update or multiple distinct tasks (e.g., a feature in the backend vs. a documentation fix).
+2. **Commands**: For each logical group, provide a block of bash commands that I can copy and run. 
+   
+Format each group like this:
+```bash
+# [Brief explanation of why these files are grouped]
+git add <files>
+git commit -m "<type>(<scope>): <subject>"
+"""
