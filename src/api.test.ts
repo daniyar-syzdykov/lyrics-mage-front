@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { searchSongs, listSongs, triggerIngest, listJobs, getJob, listScorers } from './api'
+import { searchSongs, listSongs, triggerIngest, listJobs, getJob, listScorers, getSongTags } from './api'
 
 const mockFetch = vi.fn()
 vi.stubGlobal('fetch', mockFetch)
@@ -72,7 +72,11 @@ describe('triggerIngest', () => {
   it('calls POST /admin/ingest', async () => {
     mockFetch.mockReturnValue(ok({ job_id: 'abc', status: 'queued', triggered_at: '' }))
     await triggerIngest()
-    expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/admin/ingest', { method: 'POST' })
+    expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/admin/ingest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'csv' }),
+    })
   })
 })
 
@@ -92,6 +96,14 @@ describe('getJob', () => {
     }))
     await getJob('abc-123')
     expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/admin/jobs/abc-123', undefined)
+  })
+})
+
+describe('getSongTags', () => {
+  it('calls GET /songs/:id/tags', async () => {
+    mockFetch.mockReturnValue(ok({ tags: ['rap'] }))
+    await getSongTags(123)
+    expect(mockFetch).toHaveBeenCalledWith('http://localhost:8000/songs/123/tags', undefined)
   })
 })
 

@@ -5,6 +5,17 @@ export interface Song {
   lyrics: string | null
   sources: string[]
   created_at: string
+  tags: string[]
+  language: string | null
+  explicit: boolean | null
+  word_count: number | null
+  repetition_score: number | null
+  lexical_diversity: number | null
+  avg_line_length: number | null
+  rhyme_density: number | null
+  dominant_emotion: string | null
+  valence: number | null
+  arousal: number | null
 }
 
 export interface SimilarSong {
@@ -15,7 +26,7 @@ export interface SimilarSong {
 
 export interface JobStatus {
   job_id: string
-  status: 'queued' | 'in_progress' | 'complete' | 'deferred' | 'not_found'
+  status: 'queued' | 'in_progress' | 'complete' | 'deferred' | 'not_found' | 'cancelled'
   triggered_at: string
   started_at: string | null
   completed_at: string | null
@@ -56,4 +67,18 @@ export interface ListJobsResponse {
 export interface ListScorersResponse {
   default: string
   scorers: Scorer[]
+}
+
+export interface HealthResponse {
+  status: string
+}
+
+export interface TagWithCount {
+  tag: string
+  count: number
+}
+
+export interface ListTagsResponse {
+  total: number
+  tags: TagWithCount[]
 }
